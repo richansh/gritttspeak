@@ -14,7 +14,86 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      practice_sessions: {
+        Row: {
+          completed: boolean
+          created_at: string
+          genre: string
+          id: string
+          prep_seconds: number
+          speaker_id: string
+          spoke_seconds: number
+          topic_id: string
+          topic_title: string
+        }
+        Insert: {
+          completed?: boolean
+          created_at?: string
+          genre: string
+          id?: string
+          prep_seconds?: number
+          speaker_id: string
+          spoke_seconds?: number
+          topic_id: string
+          topic_title: string
+        }
+        Update: {
+          completed?: boolean
+          created_at?: string
+          genre?: string
+          id?: string
+          prep_seconds?: number
+          speaker_id?: string
+          spoke_seconds?: number
+          topic_id?: string
+          topic_title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_sessions_speaker_id_fkey"
+            columns: ["speaker_id"]
+            isOneToOne: false
+            referencedRelation: "speakers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      speakers: {
+        Row: {
+          created_at: string
+          current_streak: number
+          device_id: string
+          email: string | null
+          id: string
+          last_reminder_at: string | null
+          last_session_at: string | null
+          last_session_date: string | null
+          longest_streak: number
+        }
+        Insert: {
+          created_at?: string
+          current_streak?: number
+          device_id: string
+          email?: string | null
+          id?: string
+          last_reminder_at?: string | null
+          last_session_at?: string | null
+          last_session_date?: string | null
+          longest_streak?: number
+        }
+        Update: {
+          created_at?: string
+          current_streak?: number
+          device_id?: string
+          email?: string | null
+          id?: string
+          last_reminder_at?: string | null
+          last_session_at?: string | null
+          last_session_date?: string | null
+          longest_streak?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
