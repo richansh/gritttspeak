@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TopicsRouteImport } from './routes/topics'
 import { Route as ApiPublicHooksStreakReminderRouteImport } from './routes/api/public/hooks/streak-reminder'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TopicsRoute = TopicsRouteImport.update({
+  id: '/topics',
+  path: '/topics',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicHooksStreakReminderRoute =
@@ -26,27 +32,31 @@ const ApiPublicHooksStreakReminderRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/topics': typeof TopicsRoute
   '/api/public/hooks/streak-reminder': typeof ApiPublicHooksStreakReminderRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/topics': typeof TopicsRoute
   '/api/public/hooks/streak-reminder': typeof ApiPublicHooksStreakReminderRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/topics': typeof TopicsRoute
   '/api/public/hooks/streak-reminder': typeof ApiPublicHooksStreakReminderRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/hooks/streak-reminder'
+  fullPaths: '/' | '/topics' | '/api/public/hooks/streak-reminder'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/hooks/streak-reminder'
-  id: '__root__' | '/' | '/api/public/hooks/streak-reminder'
+  to: '/' | '/topics' | '/api/public/hooks/streak-reminder'
+  id: '__root__' | '/' | '/topics' | '/api/public/hooks/streak-reminder'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  TopicsRoute: typeof TopicsRoute
   ApiPublicHooksStreakReminderRoute: typeof ApiPublicHooksStreakReminderRoute
 }
 
@@ -57,6 +67,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/topics': {
+      id: '/topics'
+      path: '/topics'
+      fullPath: '/topics'
+      preLoaderRoute: typeof TopicsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/streak-reminder': {
@@ -71,6 +88,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  TopicsRoute: TopicsRoute,
   ApiPublicHooksStreakReminderRoute: ApiPublicHooksStreakReminderRoute,
 }
 export const routeTree = rootRouteImport
