@@ -1,0 +1,277 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Loader2, Mic, Square, X } from "lucide-react";
+import { toast } from "sonner";
+
+import { RingTimer } from "@/components/RingTimer";
+import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
+import { genreOf, type Topic } from "@/data/topics";
+import { getDeviceId } from "@/lib/device";
+import { completeSession, explainTopic } from "@/lib/practice.functions";
+
+type Phase = "setup" | "prep" | "speech" | "review";
+
+const SPEECH_SECONDS = 60;
+
+export function SessionFlow({
+  topic,
+  onClose,
+  onCompleted,
+}: {
+  topic: Topic;
+  onClose: () => void;
+  onCompleted?: (streak: number) => void;
+}) {
+  const genre = genreOf(topic.genre);
+  const [phase, setPhase] = useState<Phase>("setup");
+  const [prepMinutes, setPrepMinutes] = useState(2);
+  const [remaining, setRemaining] = useState(0);
+  const [recording, setRecording] = useState(false);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [explanation, setExplanation] = useState<string | null>(null);
+  const [explaining, setExplaining] = useState(false);
+
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const savedRef = useRef(false);
+
+  const save = useServerFn(completeSession);
+  const explain = useServerFn(explainTopic);
+
+  const stopRecording = useCallback(() => {
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    recorder?.stream.getTracks().forEach((track) => track.stop());
+    recorderRef.current = null;
+    setRecording(false);
+  }, []);
+
+  const finishSession = useCallback(
+    async (spokeSeconds: number) => {
+      stopRecording();
+      setPhase("review");
+      if (savedRef.current) return;
+      savedRef.current = true;
+      try {
+        const result = await save({
+          data: {
+            deviceId: getDeviceId(),
+            topicId: topic.id,
+            topicTitle: topic.title,
+            genre: genre.label,
+            prepSeconds: prepMinutes * 60,
+            spokeSeconds,
+          },
+        });
+        onCompleted?.(result.streak);
+        toast.success(`Session logged — 🔥 ${result.streak} day streak`);
+      } catch {
+        toast.error("Couldn't save this session.");
+      }
+    },
+    [genre.label, onCompleted, prepMinutes, save, stopRecording, topic.id, topic.title],
+  );
+
+  const startSpeech = useCallback(async () => {
+    setPhase("speech");
+    setRemaining(SPEECH_SECONDS);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        if (blob.size > 0) setAudioUrl(URL.createObjectURL(blob));
+      };
+      recorder.start();
+      recorderRef.current = recorder;
+      setRecording(true);
+    } catch {
+      toast.error("Microphone unavailable — speaking without recording.");
+    }
+  }, []);
+
+  // Countdown driver for both timed phases.
+  useEffect(() => {
+    if (phase !== "prep" && phase !== "speech") return;
+    const id = window.setInterval(() => {
+      setRemaining((value) => Math.max(0, value - 1));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [phase]);
+
+  useEffect(() => {
+    if (remaining > 0) return;
+    if (phase === "prep") void startSpeech();
+    if (phase === "speech") void finishSession(SPEECH_SECONDS);
+  }, [finishSession, phase, remaining, startSpeech]);
+
+  useEffect(() => () => stopRecording(), [stopRecording]);
+
+  const generateExplanation = async () => {
+    setExplaining(true);
+    try {
+      const result = await explain({ data: { title: topic.title, genre: genre.label } });
+      setExplanation(result.explanation);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't generate an explanation.");
+    } finally {
+      setExplaining(false);
+    }
+  };
+
+  const urgent = phase === "speech" && remaining <= 10;
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-stage/95 backdrop-blur-sm">
+      <div className="mx-auto flex min-h-full w-full max-w-xl flex-col gap-6 px-5 pb-16 pt-5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
+            {phase === "setup"
+              ? "Your topic"
+              : phase === "prep"
+                ? "Prep"
+                : phase === "speech"
+                  ? "Speaking"
+                  : "Review"}
+          </span>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close session">
+            <X className="size-5" />
+          </Button>
+        </div>
+
+        <div className="cue-card rounded-3xl p-6 text-center">
+          <span className="text-xs uppercase tracking-[0.2em] text-primary">{topic.nature}</span>
+          <h1 className="mt-3 text-2xl font-semibold leading-snug text-card-foreground sm:text-3xl">
+            {topic.title}
+          </h1>
+          <p className="mt-3 text-sm text-muted-foreground">{topic.blurb}</p>
+          <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
+            <span aria-hidden>{genre.icon}</span> {genre.label}
+          </span>
+        </div>
+
+        {phase === "setup" && (
+          <div className="space-y-6">
+            <div className="rounded-3xl border border-border bg-card/60 p-6">
+              <div className="flex items-baseline justify-between">
+                <span className="text-sm text-muted-foreground">Prep time</span>
+                <span className="timer-numerals text-2xl text-primary">{prepMinutes} min</span>
+              </div>
+              <Slider
+                className="mt-5"
+                min={1}
+                max={10}
+                step={1}
+                value={[prepMinutes]}
+                onValueChange={([value]) => setPrepMinutes(value ?? 1)}
+                aria-label="Prep minutes"
+              />
+              <div className="mt-2 flex justify-between text-xs text-muted-foreground">
+                <span>1 min</span>
+                <span>10 min</span>
+              </div>
+            </div>
+            <Button
+              size="lg"
+              className="h-16 w-full rounded-2xl text-base font-semibold"
+              onClick={() => {
+                setRemaining(prepMinutes * 60);
+                setPhase("prep");
+              }}
+            >
+              Start Prep Timer
+            </Button>
+          </div>
+        )}
+
+        {(phase === "prep" || phase === "speech") && (
+          <div className="space-y-6">
+            <RingTimer
+              remaining={remaining}
+              total={phase === "prep" ? prepMinutes * 60 : SPEECH_SECONDS}
+              label={phase === "prep" ? "prep left" : "speech left"}
+              urgent={urgent}
+            />
+
+            {phase === "speech" && (
+              <div className="flex flex-col items-center gap-2">
+                {recording && (
+                  <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                    <span className="rec-dot size-2.5 rounded-full bg-destructive" />
+                    Recording…
+                  </span>
+                )}
+                {urgent && (
+                  <span className="text-sm font-semibold text-warn">Wrap it up — 10 seconds</span>
+                )}
+              </div>
+            )}
+
+            {phase === "prep" ? (
+              <Button
+                size="lg"
+                className="h-16 w-full rounded-2xl text-base font-semibold"
+                onClick={() => void startSpeech()}
+              >
+                <Mic className="mr-2 size-5" /> Start Speech Now
+              </Button>
+            ) : (
+              <Button
+                size="lg"
+                variant="secondary"
+                className="h-16 w-full rounded-2xl text-base font-semibold"
+                onClick={() => void finishSession(SPEECH_SECONDS - remaining)}
+              >
+                <Square className="mr-2 size-4" /> Stop & Review
+              </Button>
+            )}
+          </div>
+        )}
+
+        {phase === "review" && (
+          <div className="space-y-5">
+            {audioUrl ? (
+              <div className="rounded-3xl border border-border bg-card/60 p-5">
+                <p className="mb-3 text-sm text-muted-foreground">Listen back</p>
+                <audio controls src={audioUrl} className="w-full" />
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No recording was captured for this round.
+              </p>
+            )}
+
+            <Button
+              size="lg"
+              className="h-16 w-full rounded-2xl text-base font-semibold"
+              disabled={explaining}
+              onClick={() => void generateExplanation()}
+            >
+              {explaining && <Loader2 className="mr-2 size-5 animate-spin" />}
+              {explanation ? "Regenerate AI Explanation" : "Generate AI Explanation"}
+            </Button>
+
+            {explanation && (
+              <div className="rounded-3xl border border-border bg-card/60 p-5 text-sm leading-relaxed text-card-foreground">
+                {explanation}
+              </div>
+            )}
+
+            <Button
+              variant="ghost"
+              className="h-14 w-full rounded-2xl text-base"
+              onClick={onClose}
+            >
+              Done
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
