@@ -32,8 +32,10 @@ export type Topic = {
   keywords: string[];
 };
 
+const FALLBACK_GENRE: Genre = { id: "general", label: "General", icon: "✦" };
+
 export function genreOf(id: string): Genre {
-  return GENRES.find((g) => g.id === id) ?? GENRES[0];
+  return GENRES.find((g) => g.id === id) ?? FALLBACK_GENRE;
 }
 
 export const TOPICS: Topic[] = [
