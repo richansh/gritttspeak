@@ -10,33 +10,44 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicHooksStreakReminderRouteImport } from './routes/api/public/hooks/streak-reminder'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksStreakReminderRoute =
+  ApiPublicHooksStreakReminderRouteImport.update({
+    id: '/api/public/hooks/streak-reminder',
+    path: '/api/public/hooks/streak-reminder',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/hooks/streak-reminder': typeof ApiPublicHooksStreakReminderRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/hooks/streak-reminder': typeof ApiPublicHooksStreakReminderRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/hooks/streak-reminder': typeof ApiPublicHooksStreakReminderRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/api/public/hooks/streak-reminder'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/api/public/hooks/streak-reminder'
+  id: '__root__' | '/' | '/api/public/hooks/streak-reminder'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicHooksStreakReminderRoute: typeof ApiPublicHooksStreakReminderRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +59,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/streak-reminder': {
+      id: '/api/public/hooks/streak-reminder'
+      path: '/api/public/hooks/streak-reminder'
+      fullPath: '/api/public/hooks/streak-reminder'
+      preLoaderRoute: typeof ApiPublicHooksStreakReminderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicHooksStreakReminderRoute: ApiPublicHooksStreakReminderRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
