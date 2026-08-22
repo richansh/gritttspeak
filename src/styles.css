@@ -5,9 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Unprompted design system — "spotlight on a stage".
- * Near-black stage, warm amber/gold spotlight accent, glowing cue cards.
- * Body: Space Grotesk. Timer numerals: JetBrains Mono.
+ * Unprompted design system — airy sea-glass.
+ * Soft blue-white foundations with teal, lavender, and cadet-blue accents.
+ * Display: Abril Fatface. Body and numerals: Yeseva One.
  */
 
 @theme inline {
@@ -42,48 +42,48 @@
   --color-spotlight: var(--spotlight);
   --color-ember: var(--ember);
   --color-warn: var(--warn);
-  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Outfit", ui-sans-serif, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Yeseva One", Georgia, serif;
+  --font-display: "Abril Fatface", Georgia, serif;
+  --font-mono: "Yeseva One", Georgia, serif;
 
 }
 
 :root {
   --radius: 1rem;
-  --background: oklch(0.16 0.012 60);
-  --foreground: oklch(0.96 0.012 85);
-  --card: oklch(0.21 0.016 65);
-  --card-foreground: oklch(0.96 0.012 85);
-  --popover: oklch(0.19 0.014 65);
-  --popover-foreground: oklch(0.96 0.012 85);
-  --primary: oklch(0.81 0.16 78);
-  --primary-foreground: oklch(0.19 0.03 60);
-  --secondary: oklch(0.27 0.018 65);
-  --secondary-foreground: oklch(0.94 0.012 85);
-  --muted: oklch(0.25 0.014 65);
-  --muted-foreground: oklch(0.72 0.02 78);
-  --accent: oklch(0.32 0.04 70);
-  --accent-foreground: oklch(0.95 0.014 85);
+  --background: oklch(0.97 0.012 220);
+  --foreground: oklch(0.3 0.055 225);
+  --card: oklch(0.985 0.012 225);
+  --card-foreground: oklch(0.3 0.055 225);
+  --popover: oklch(0.99 0.01 220);
+  --popover-foreground: oklch(0.3 0.055 225);
+  --primary: oklch(0.57 0.105 190);
+  --primary-foreground: oklch(0.99 0.005 220);
+  --secondary: oklch(0.85 0.055 285);
+  --secondary-foreground: oklch(0.31 0.06 245);
+  --muted: oklch(0.92 0.025 225);
+  --muted-foreground: oklch(0.49 0.055 225);
+  --accent: oklch(0.73 0.07 225);
+  --accent-foreground: oklch(0.24 0.055 225);
   --destructive: oklch(0.62 0.2 25);
-  --destructive-foreground: oklch(0.97 0.01 85);
-  --border: oklch(0.32 0.022 68);
-  --input: oklch(0.3 0.02 68);
-  --ring: oklch(0.81 0.16 78);
+  --destructive-foreground: oklch(0.99 0.005 220);
+  --border: oklch(0.82 0.04 225);
+  --input: oklch(0.88 0.035 225);
+  --ring: oklch(0.57 0.105 190);
 
-  --stage: oklch(0.12 0.01 60);
-  --spotlight: oklch(0.86 0.15 85);
-  --ember: oklch(0.72 0.19 45);
+  --stage: oklch(0.955 0.018 220);
+  --spotlight: oklch(0.88 0.065 285);
+  --ember: oklch(0.67 0.09 220);
   --warn: oklch(0.7 0.2 40);
 
   --gradient-spotlight: radial-gradient(
     120% 90% at 50% -10%,
-    color-mix(in oklab, var(--spotlight) 26%, transparent) 0%,
-    transparent 62%
+    color-mix(in oklab, var(--spotlight) 44%, transparent) 0%,
+    transparent 68%
   );
   --gradient-cue: linear-gradient(
     160deg,
-    color-mix(in oklab, var(--primary) 12%, var(--card)) 0%,
-    var(--card) 60%
+    color-mix(in oklab, var(--spotlight) 42%, var(--card)) 0%,
+    color-mix(in oklab, var(--primary) 8%, var(--card)) 100%
   );
   --glow-spotlight: 0 0 0 1px color-mix(in oklab, var(--primary) 24%, transparent),
     0 24px 70px -24px color-mix(in oklab, var(--primary) 45%, transparent);
@@ -117,7 +117,7 @@
 @utility timer-numerals {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 @keyframes pulse-rec {
@@ -148,17 +148,17 @@
 
 @utility display-type {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 
 
 @utility glass {
-  background: color-mix(in oklab, var(--card) 45%, transparent);
+  background: color-mix(in oklab, var(--card) 70%, transparent);
   backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent);
   box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 10%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 75%, transparent),
     var(--glow-soft);
 }
 
