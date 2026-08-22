@@ -224,13 +224,26 @@ export function SessionFlow({
             )}
 
             {phase === "prep" ? (
-              <Button
-                size="lg"
-                className="h-16 w-full rounded-2xl text-base font-semibold"
-                onClick={() => void startSpeech()}
-              >
-                <Mic className="mr-2 size-5" /> Start Speech Now
-              </Button>
+              <div className="grid gap-3">
+                <Button
+                  size="lg"
+                  className="h-16 w-full rounded-2xl text-base font-semibold"
+                  onClick={() => void startSpeech()}
+                >
+                  <Mic className="mr-2 size-5" /> Start Speech Now
+                </Button>
+                <Button
+                  size="lg"
+                  variant="ghost"
+                  className="h-14 w-full rounded-2xl text-base text-muted-foreground hover:text-foreground"
+                  onClick={() => {
+                    stopRecording();
+                    onClose();
+                  }}
+                >
+                  <Square className="mr-2 size-4" /> Stop & End Session
+                </Button>
+              </div>
             ) : (
               <Button
                 size="lg"
