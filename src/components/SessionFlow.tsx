@@ -12,25 +12,31 @@ import { completeSession, explainTopic } from "@/lib/practice.functions";
 
 type Phase = "setup" | "prep" | "speech" | "review";
 
-const SPEECH_SECONDS = 60;
-
 export function SessionFlow({
   topic,
   onClose,
   onCompleted,
+  prepMinutes: prepDefault = 10,
+  speechMinutes = 1,
 }: {
   topic: Topic;
   onClose: () => void;
   onCompleted?: (streak: number) => void;
+  /** Research minutes from settings (10–60). */
+  prepMinutes?: number;
+  /** Speaking minutes from settings (1–10). */
+  speechMinutes?: number;
 }) {
+  const speechSeconds = speechMinutes * 60;
   const genre = genreOf(topic.genre);
   const [phase, setPhase] = useState<Phase>("setup");
-  const [prepMinutes, setPrepMinutes] = useState(2);
+  const [prepMinutes, setPrepMinutes] = useState(prepDefault);
   const [remaining, setRemaining] = useState(0);
   const [recording, setRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [explanation, setExplanation] = useState<string | null>(null);
   const [explaining, setExplaining] = useState(false);
+
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
