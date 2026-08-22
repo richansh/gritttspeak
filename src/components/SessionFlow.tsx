@@ -81,7 +81,7 @@ export function SessionFlow({
 
   const startSpeech = useCallback(async () => {
     setPhase("speech");
-    setRemaining(SPEECH_SECONDS);
+    setRemaining(speechSeconds);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
@@ -113,7 +113,7 @@ export function SessionFlow({
   useEffect(() => {
     if (remaining > 0) return;
     if (phase === "prep") void startSpeech();
-    if (phase === "speech") void finishSession(SPEECH_SECONDS);
+    if (phase === "speech") void finishSession(speechSeconds);
   }, [finishSession, phase, remaining, startSpeech]);
 
   useEffect(() => () => stopRecording(), [stopRecording]);
@@ -199,7 +199,7 @@ export function SessionFlow({
           <div className="space-y-6">
             <RingTimer
               remaining={remaining}
-              total={phase === "prep" ? prepMinutes * 60 : SPEECH_SECONDS}
+              total={phase === "prep" ? prepMinutes * 60 : speechSeconds}
               label={phase === "prep" ? "prep left" : "speech left"}
               urgent={urgent}
             />
@@ -231,7 +231,7 @@ export function SessionFlow({
                 size="lg"
                 variant="secondary"
                 className="h-16 w-full rounded-2xl text-base font-semibold"
-                onClick={() => void finishSession(SPEECH_SECONDS - remaining)}
+                onClick={() => void finishSession(speechSeconds - remaining)}
               >
                 <Square className="mr-2 size-4" /> Stop & Review
               </Button>
