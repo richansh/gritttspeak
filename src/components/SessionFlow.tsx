@@ -99,7 +99,8 @@ export function SessionFlow({
     } catch {
       toast.error("Microphone unavailable — speaking without recording.");
     }
-  }, []);
+  }, [speechSeconds]);
+
 
   // Countdown driver for both timed phases.
   useEffect(() => {
@@ -163,25 +164,29 @@ export function SessionFlow({
 
         {phase === "setup" && (
           <div className="space-y-6">
-            <div className="rounded-3xl border border-border bg-card/60 p-6">
+            <div className="glass rounded-3xl p-6">
               <div className="flex items-baseline justify-between">
-                <span className="text-sm text-muted-foreground">Prep time</span>
+                <span className="text-sm text-muted-foreground">Research time</span>
                 <span className="timer-numerals text-2xl text-primary">{prepMinutes} min</span>
               </div>
               <Slider
                 className="mt-5"
-                min={1}
-                max={10}
-                step={1}
+                min={10}
+                max={60}
+                step={5}
                 value={[prepMinutes]}
-                onValueChange={([value]) => setPrepMinutes(value ?? 1)}
-                aria-label="Prep minutes"
+                onValueChange={([value]) => setPrepMinutes(value ?? 10)}
+                aria-label="Research minutes"
               />
               <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-                <span>1 min</span>
                 <span>10 min</span>
+                <span>60 min</span>
               </div>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Speaking time: {speechMinutes} min (change in settings)
+              </p>
             </div>
+
             <Button
               size="lg"
               className="h-16 w-full rounded-2xl text-base font-semibold"
