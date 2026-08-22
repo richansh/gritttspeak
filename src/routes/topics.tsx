@@ -6,6 +6,7 @@ import { SessionFlow } from "@/components/SessionFlow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GENRES, TOPICS, genreOf, type Topic } from "@/data/topics";
+import { useSessionSettings } from "@/lib/settings";
 
 export const Route = createFileRoute("/topics")({
   head: () => ({
@@ -31,6 +32,7 @@ function Topics() {
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState<string | null>(null);
   const [topic, setTopic] = useState<Topic | null>(null);
+  const { settings } = useSessionSettings();
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -58,7 +60,7 @@ function Topics() {
             <ArrowLeft className="size-5" />
           </Link>
         </Button>
-        <h1 className="text-lg font-semibold">Find a topic</h1>
+        <h1 className="display-type text-xl font-semibold">Find a topic</h1>
       </div>
 
       <div className="relative mt-5">
@@ -133,7 +135,14 @@ function Topics() {
         </p>
       )}
 
-      {topic && <SessionFlow topic={topic} onClose={() => setTopic(null)} />}
+      {topic && (
+        <SessionFlow
+          topic={topic}
+          prepMinutes={settings.prepMinutes}
+          speechMinutes={settings.speechMinutes}
+          onClose={() => setTopic(null)}
+        />
+      )}
     </main>
   );
 }
