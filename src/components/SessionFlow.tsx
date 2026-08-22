@@ -12,25 +12,31 @@ import { completeSession, explainTopic } from "@/lib/practice.functions";
 
 type Phase = "setup" | "prep" | "speech" | "review";
 
-const SPEECH_SECONDS = 60;
-
 export function SessionFlow({
   topic,
   onClose,
   onCompleted,
+  prepMinutes: prepDefault = 10,
+  speechMinutes = 1,
 }: {
   topic: Topic;
   onClose: () => void;
   onCompleted?: (streak: number) => void;
+  /** Research minutes from settings (10–60). */
+  prepMinutes?: number;
+  /** Speaking minutes from settings (1–10). */
+  speechMinutes?: number;
 }) {
+  const speechSeconds = speechMinutes * 60;
   const genre = genreOf(topic.genre);
   const [phase, setPhase] = useState<Phase>("setup");
-  const [prepMinutes, setPrepMinutes] = useState(2);
+  const [prepMinutes, setPrepMinutes] = useState(prepDefault);
   const [remaining, setRemaining] = useState(0);
   const [recording, setRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [explanation, setExplanation] = useState<string | null>(null);
   const [explaining, setExplaining] = useState(false);
+
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -75,7 +81,7 @@ export function SessionFlow({
 
   const startSpeech = useCallback(async () => {
     setPhase("speech");
-    setRemaining(SPEECH_SECONDS);
+    setRemaining(speechSeconds);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
@@ -93,7 +99,8 @@ export function SessionFlow({
     } catch {
       toast.error("Microphone unavailable — speaking without recording.");
     }
-  }, []);
+  }, [speechSeconds]);
+
 
   // Countdown driver for both timed phases.
   useEffect(() => {
@@ -107,7 +114,7 @@ export function SessionFlow({
   useEffect(() => {
     if (remaining > 0) return;
     if (phase === "prep") void startSpeech();
-    if (phase === "speech") void finishSession(SPEECH_SECONDS);
+    if (phase === "speech") void finishSession(speechSeconds);
   }, [finishSession, phase, remaining, startSpeech]);
 
   useEffect(() => () => stopRecording(), [stopRecording]);
@@ -157,25 +164,29 @@ export function SessionFlow({
 
         {phase === "setup" && (
           <div className="space-y-6">
-            <div className="rounded-3xl border border-border bg-card/60 p-6">
+            <div className="glass rounded-3xl p-6">
               <div className="flex items-baseline justify-between">
-                <span className="text-sm text-muted-foreground">Prep time</span>
+                <span className="text-sm text-muted-foreground">Research time</span>
                 <span className="timer-numerals text-2xl text-primary">{prepMinutes} min</span>
               </div>
               <Slider
                 className="mt-5"
-                min={1}
-                max={10}
-                step={1}
+                min={10}
+                max={60}
+                step={5}
                 value={[prepMinutes]}
-                onValueChange={([value]) => setPrepMinutes(value ?? 1)}
-                aria-label="Prep minutes"
+                onValueChange={([value]) => setPrepMinutes(value ?? 10)}
+                aria-label="Research minutes"
               />
               <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-                <span>1 min</span>
                 <span>10 min</span>
+                <span>60 min</span>
               </div>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Speaking time: {speechMinutes} min (change in settings)
+              </p>
             </div>
+
             <Button
               size="lg"
               className="h-16 w-full rounded-2xl text-base font-semibold"
@@ -193,7 +204,7 @@ export function SessionFlow({
           <div className="space-y-6">
             <RingTimer
               remaining={remaining}
-              total={phase === "prep" ? prepMinutes * 60 : SPEECH_SECONDS}
+              total={phase === "prep" ? prepMinutes * 60 : speechSeconds}
               label={phase === "prep" ? "prep left" : "speech left"}
               urgent={urgent}
             />
@@ -225,7 +236,7 @@ export function SessionFlow({
                 size="lg"
                 variant="secondary"
                 className="h-16 w-full rounded-2xl text-base font-semibold"
-                onClick={() => void finishSession(SPEECH_SECONDS - remaining)}
+                onClick={() => void finishSession(speechSeconds - remaining)}
               >
                 <Square className="mr-2 size-4" /> Stop & Review
               </Button>
