@@ -42,8 +42,10 @@
   --color-spotlight: var(--spotlight);
   --color-ember: var(--ember);
   --color-warn: var(--warn);
-  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Outfit", ui-sans-serif, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
 }
 
 :root {
