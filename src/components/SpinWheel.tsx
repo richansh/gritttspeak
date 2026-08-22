@@ -26,10 +26,10 @@ export function SpinWheel({
         <svg viewBox="0 0 200 200" className="h-full w-full opacity-70">
           {Array.from({ length: segments }).map((_, index) => {
             const angle = (index / segments) * 2 * Math.PI;
-            const x1 = 100 + Math.cos(angle) * 62;
-            const y1 = 100 + Math.sin(angle) * 62;
-            const x2 = 100 + Math.cos(angle) * 96;
-            const y2 = 100 + Math.sin(angle) * 96;
+            const x1 = +(100 + Math.cos(angle) * 62).toFixed(3);
+            const y1 = +(100 + Math.sin(angle) * 62).toFixed(3);
+            const x2 = +(100 + Math.cos(angle) * 96).toFixed(3);
+            const y2 = +(100 + Math.sin(angle) * 96).toFixed(3);
             return (
               <line
                 key={index}
