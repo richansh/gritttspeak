@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
-import { Search, ArrowRight } from "lucide-react";
+import { Search, ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
 
 import { SessionFlow } from "@/components/SessionFlow";
 import { SettingsSheet } from "@/components/SettingsSheet";
@@ -17,13 +17,13 @@ import { useSessionSettings } from "@/lib/settings";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Unprompted — Impromptu Speaking Practice" },
+      { title: "Grittt — Impromptu Speaking Practice" },
       {
         name: "description",
         content:
           "Spin a research-grade topic, research for up to an hour, then speak against the clock. Record yourself, compare with an AI model answer, and keep your streak alive.",
       },
-      { property: "og:title", content: "Unprompted — Impromptu Speaking Practice" },
+      { property: "og:title", content: "Grittt — Impromptu Speaking Practice" },
       {
         property: "og:description",
         content:
@@ -42,6 +42,7 @@ function Home() {
   const [savedEmail, setSavedEmail] = useState(false);
   const [query, setQuery] = useState("");
   const [genres, setGenres] = useState<string[]>([]);
+  const [topicsOpen, setTopicsOpen] = useState(false);
 
   const { settings, update } = useSessionSettings();
   const fetchProgress = useServerFn(getProgress);
@@ -60,14 +61,14 @@ function Home() {
     return TOPICS.filter((item) => {
       if (genres.length > 0 && !genres.includes(item.genre)) return false;
       if (!q) return true;
-      return [item.title, item.nature, item.blurb, genreOf(item.genre).label, ...item.keywords]
+      return [item.title, item.nature, item.question, genreOf(item.genre).label, ...item.keywords]
         .join(" ")
         .toLowerCase()
         .includes(q);
     });
   }, [genres, query]);
 
-  const matches = query.trim().length > 0 ? pool.slice(0, 5) : [];
+  const matches = pool.slice(0, topicsOpen ? 12 : 5);
 
   const spin = () => {
     if (pool.length === 0) return;
@@ -90,7 +91,7 @@ function Home() {
           🔥 {progress.data?.streak ?? 0} {progress.data?.streak === 1 ? "day" : "days"}
         </span>
         <span className="display-type text-sm uppercase tracking-[0.3em] text-muted-foreground">
-          Unprompted
+          Grittt
         </span>
       </header>
 
