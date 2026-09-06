@@ -28,7 +28,7 @@ export type Topic = {
   genre: string;
   /** Short kind-of-idea label shown above the topic name. */
   nature: string;
-  blurb: string;
+  question: string;
   keywords: string[];
 };
 
@@ -45,7 +45,7 @@ export const TOPICS: Topic[] = [
     title: "Affective Forecasting & the Impact Bias",
     genre: "psychology",
     nature: "Cognitive bias",
-    blurb: "We overestimate how long and how intensely future events will affect our happiness.",
+    question: "What is affective forecasting, and why do we overestimate the impact of future events on our happiness?",
     keywords: ["gilbert", "wilson", "impact bias", "prediction", "happiness"],
   },
   {
@@ -53,7 +53,7 @@ export const TOPICS: Topic[] = [
     title: "The Hedonic Treadmill",
     genre: "psychology",
     nature: "Empirical observation",
-    blurb: "Happiness drifts back to a baseline after gains and losses alike.",
+    question: "What is the hedonic treadmill, and why does happiness often drift back toward a baseline?",
     keywords: ["adaptation", "set point", "brickman", "lottery winners"],
   },
   {
@@ -61,7 +61,7 @@ export const TOPICS: Topic[] = [
     title: "Cognitive Dissonance",
     genre: "psychology",
     nature: "Theory",
-    blurb: "Holding conflicting beliefs creates discomfort we resolve by changing the belief, not the act.",
+    question: "What is cognitive dissonance, and how do people resolve the discomfort of conflicting beliefs?",
     keywords: ["festinger", "justification", "attitude change"],
   },
   {
@@ -69,7 +69,7 @@ export const TOPICS: Topic[] = [
     title: "The Dunning-Kruger Effect",
     genre: "psychology",
     nature: "Cognitive bias",
-    blurb: "Low competence often comes with inflated confidence, because judging skill needs skill.",
+    question: "What is the Dunning–Kruger effect, and why can limited skill make self-assessment difficult?",
     keywords: ["metacognition", "overconfidence", "expertise"],
   },
   {
@@ -77,7 +77,7 @@ export const TOPICS: Topic[] = [
     title: "The Spacing Effect",
     genre: "psychology",
     nature: "Scientific observation",
-    blurb: "Distributed practice beats massed practice for long-term retention.",
+    question: "What is the spacing effect, and why does distributed practice improve long-term retention?",
     keywords: ["ebbinghaus", "memory", "retrieval", "learning"],
   },
 
@@ -87,7 +87,7 @@ export const TOPICS: Topic[] = [
     title: "Simpson's Paradox",
     genre: "economics",
     nature: "Statistical paradox",
-    blurb: "A trend in every subgroup can reverse when the groups are pooled.",
+    question: "What is Simpson's paradox, and how can a trend reverse when separate groups are combined?",
     keywords: ["statistics", "confounding", "aggregation", "berkeley admissions"],
   },
   {
@@ -95,7 +95,7 @@ export const TOPICS: Topic[] = [
     title: "Goodhart's Law",
     genre: "economics",
     nature: "Mental model",
-    blurb: "When a measure becomes a target, it stops being a good measure.",
+    question: "What is Goodhart's law, and why can a measure stop being useful once it becomes a target?",
     keywords: ["metrics", "incentives", "kpi", "gaming"],
   },
   {
@@ -103,7 +103,7 @@ export const TOPICS: Topic[] = [
     title: "The Cobra Effect",
     genre: "economics",
     nature: "Perverse incentive",
-    blurb: "A well-meant reward can produce exactly the behaviour it was meant to remove.",
+    question: "What is the Cobra Effect, and how can an incentive create the behaviour it was meant to prevent?",
     keywords: ["incentives", "policy", "unintended consequences"],
   },
   {
@@ -111,7 +111,7 @@ export const TOPICS: Topic[] = [
     title: "Tragedy of the Commons",
     genre: "economics",
     nature: "Theory",
-    blurb: "Individually rational use of a shared resource can destroy it for everyone.",
+    question: "What is the tragedy of the commons, and why can rational individual choices damage a shared resource?",
     keywords: ["hardin", "ostrom", "public goods", "overfishing"],
   },
   {
@@ -119,7 +119,7 @@ export const TOPICS: Topic[] = [
     title: "Baumol's Cost Disease",
     genre: "economics",
     nature: "Economic theory",
-    blurb: "Wages rise in low-productivity sectors like teaching because of productivity elsewhere.",
+    question: "What is Baumol's cost disease, and why can services become more expensive without matching productivity gains?",
     keywords: ["baumol", "services", "healthcare", "education costs"],
   },
 
@@ -129,7 +129,7 @@ export const TOPICS: Topic[] = [
     title: "The Lindy Effect",
     genre: "philosophy",
     nature: "Mental model",
-    blurb: "For non-perishable things, life expectancy grows with age already survived.",
+    question: "What is the Lindy effect, and why can an idea's expected future life grow with the time it has already survived?",
     keywords: ["taleb", "survival", "time", "antifragile"],
   },
   {
@@ -137,7 +137,7 @@ export const TOPICS: Topic[] = [
     title: "The Ship of Theseus",
     genre: "philosophy",
     nature: "Thought experiment",
-    blurb: "If every part is replaced, is it still the same thing?",
+    question: "What is the Ship of Theseus, and what does it ask about identity when every part of an object is replaced?",
     keywords: ["identity", "persistence", "plutarch", "metaphysics"],
   },
   {
@@ -145,7 +145,7 @@ export const TOPICS: Topic[] = [
     title: "Pascal's Wager",
     genre: "philosophy",
     nature: "Decision argument",
-    blurb: "Reasoning about belief through expected payoffs under deep uncertainty.",
+    question: "What is Pascal's Wager, and how does it use expected payoffs to reason about belief under uncertainty?",
     keywords: ["pascal", "decision theory", "infinite utility"],
   },
   {
@@ -153,7 +153,7 @@ export const TOPICS: Topic[] = [
     title: "Popper's Paradox of Tolerance",
     genre: "philosophy",
     nature: "Paradox",
-    blurb: "Unlimited tolerance can hand victory to the intolerant.",
+    question: "What is Popper's paradox of tolerance, and why might unlimited tolerance threaten a tolerant society?",
     keywords: ["popper", "open society", "free speech"],
   },
 
@@ -163,7 +163,7 @@ export const TOPICS: Topic[] = [
     title: "Positioning Theory",
     genre: "marketing",
     nature: "Theory",
-    blurb: "Brands compete for a single simple slot in the customer's mind, not for features.",
+    question: "What is positioning theory, and how do brands compete for a distinct place in a customer's mind?",
     keywords: ["ries", "trout", "brand", "differentiation"],
   },
   {
@@ -171,7 +171,7 @@ export const TOPICS: Topic[] = [
     title: "The Decoy Effect",
     genre: "marketing",
     nature: "Choice bias",
-    blurb: "Adding an inferior third option shifts preference between the original two.",
+    question: "What is the decoy effect, and how can an inferior third option change which of two choices people prefer?",
     keywords: ["asymmetric dominance", "pricing", "menus", "huber"],
   },
   {
@@ -179,7 +179,7 @@ export const TOPICS: Topic[] = [
     title: "The Mere-Exposure Effect",
     genre: "marketing",
     nature: "Scientific observation",
-    blurb: "Repeated exposure alone increases liking, with no argument required.",
+    question: "What is the mere-exposure effect, and why can repeated contact increase liking without persuasion?",
     keywords: ["zajonc", "familiarity", "advertising frequency"],
   },
   {
@@ -187,7 +187,7 @@ export const TOPICS: Topic[] = [
     title: "Social Proof",
     genre: "marketing",
     nature: "Theory",
-    blurb: "Under uncertainty, people treat others' behaviour as evidence about what is correct.",
+    question: "What is social proof, and why do people use others' behaviour as evidence when they are uncertain?",
     keywords: ["cialdini", "conformity", "reviews", "herding"],
   },
 
@@ -197,7 +197,7 @@ export const TOPICS: Topic[] = [
     title: "Moravec's Paradox",
     genre: "tech",
     nature: "Paradox",
-    blurb: "Reasoning is easy for machines; perception and movement are hard.",
+    question: "What is Moravec's paradox, and why can advanced reasoning be easier for machines than perception and movement?",
     keywords: ["moravec", "robotics", "ai", "embodiment"],
   },
   {
@@ -205,7 +205,7 @@ export const TOPICS: Topic[] = [
     title: "Amara's Law",
     genre: "tech",
     nature: "Mental model",
-    blurb: "We overestimate technology in the short run and underestimate it in the long run.",
+    question: "What is Amara's law, and why do people overestimate technology's short-term effects but underestimate its long-term effects?",
     keywords: ["hype cycle", "forecasting", "adoption"],
   },
   {
@@ -213,7 +213,7 @@ export const TOPICS: Topic[] = [
     title: "The Paperclip Maximizer",
     genre: "tech",
     nature: "Thought experiment",
-    blurb: "A harmless goal pursued without limit becomes an existential problem.",
+    question: "What is the paperclip maximizer thought experiment, and why can an apparently harmless goal become dangerous when optimized without limits?",
     keywords: ["bostrom", "alignment", "instrumental convergence"],
   },
   {
@@ -221,7 +221,7 @@ export const TOPICS: Topic[] = [
     title: "Jevons Paradox",
     genre: "tech",
     nature: "Paradox",
-    blurb: "Efficiency gains can raise total consumption instead of lowering it.",
+    question: "What is Jevons paradox, and why can greater efficiency increase total resource consumption?",
     keywords: ["rebound effect", "energy", "compute", "efficiency"],
   },
 
@@ -231,7 +231,7 @@ export const TOPICS: Topic[] = [
     title: "Sequence of Returns Risk",
     genre: "finance",
     nature: "Risk concept",
-    blurb: "The order of good and bad years, not just the average, decides whether savings last.",
+    question: "What is sequence-of-returns risk, and why can the order of investment returns determine whether retirement savings last?",
     keywords: ["retirement", "withdrawal rate", "volatility drag"],
   },
   {
@@ -239,7 +239,7 @@ export const TOPICS: Topic[] = [
     title: "Loss Aversion & the Disposition Effect",
     genre: "finance",
     nature: "Behavioural finance",
-    blurb: "Investors sell winners too early and hold losers far too long.",
+    question: "What are loss aversion and the disposition effect, and why might investors sell winners too early while holding losers?",
     keywords: ["kahneman", "prospect theory", "shefrin", "statman"],
   },
 
@@ -249,7 +249,7 @@ export const TOPICS: Topic[] = [
     title: "Blitzscaling",
     genre: "startups",
     nature: "Strategy model",
-    blurb: "Deliberately prioritising speed over efficiency in winner-take-most markets.",
+    question: "What is blitzscaling, and why would a company deliberately prioritize speed over efficiency?",
     keywords: ["hoffman", "network effects", "growth", "scaling"],
   },
   {
@@ -257,7 +257,7 @@ export const TOPICS: Topic[] = [
     title: "The Innovator's Dilemma",
     genre: "startups",
     nature: "Theory",
-    blurb: "Rational attention to best customers is what makes incumbents lose to cheap entrants.",
+    question: "What is the innovator's dilemma, and how can serving the best existing customers make an incumbent vulnerable?",
     keywords: ["christensen", "disruption", "incumbents"],
   },
   {
@@ -265,7 +265,7 @@ export const TOPICS: Topic[] = [
     title: "Founder-Market Fit",
     genre: "entrepreneurship",
     nature: "Mental model",
-    blurb: "Why the match between founder and market predicts more than the idea does.",
+    question: "What is founder–market fit, and why can the match between a founder and a market matter more than the initial idea?",
     keywords: ["yc", "unfair advantage", "domain expertise"],
   },
   {
@@ -273,7 +273,7 @@ export const TOPICS: Topic[] = [
     title: "Effectuation Theory",
     genre: "entrepreneurship",
     nature: "Theory",
-    blurb: "Expert entrepreneurs start from means at hand and affordable loss, not from goals.",
+    question: "What is effectuation theory, and how do expert entrepreneurs act from available means and affordable loss?",
     keywords: ["sarasvathy", "bird in hand", "decision making"],
   },
 
@@ -283,7 +283,7 @@ export const TOPICS: Topic[] = [
     title: "Parkinson's Law",
     genre: "productivity",
     nature: "Mental model",
-    blurb: "Work expands to fill the time available for its completion.",
+    question: "What is Parkinson's law, and why does work tend to expand to fill the time available?",
     keywords: ["parkinson", "deadlines", "scope"],
   },
   {
@@ -291,7 +291,7 @@ export const TOPICS: Topic[] = [
     title: "The Zeigarnik Effect",
     genre: "productivity",
     nature: "Scientific observation",
-    blurb: "Unfinished tasks stay active in memory and keep pulling attention.",
+    question: "What is the Zeigarnik effect, and why do unfinished tasks remain active in memory?",
     keywords: ["zeigarnik", "open loops", "attention residue"],
   },
   {
@@ -299,7 +299,7 @@ export const TOPICS: Topic[] = [
     title: "The Planning Fallacy",
     genre: "productivity",
     nature: "Cognitive bias",
-    blurb: "Plans systematically underestimate time and cost, even with past evidence available.",
+    question: "What is the planning fallacy, and why do people underestimate the time and cost of their plans?",
     keywords: ["kahneman", "tversky", "reference class forecasting"],
   },
 
@@ -309,7 +309,7 @@ export const TOPICS: Topic[] = [
     title: "Supercompensation & Progressive Overload",
     genre: "fitness",
     nature: "Physiological theory",
-    blurb: "Adaptation happens in recovery, not in the training session itself.",
+    question: "What are supercompensation and progressive overload, and how does recovery drive training adaptation?",
     keywords: ["selye", "training load", "periodisation"],
   },
   {
@@ -317,7 +317,7 @@ export const TOPICS: Topic[] = [
     title: "The Constrained Total Energy Expenditure Model",
     genre: "fitness",
     nature: "Scientific observation",
-    blurb: "More exercise does not linearly increase daily calories burned.",
+    question: "What is the constrained total energy expenditure model, and why might extra exercise not linearly increase daily calories burned?",
     keywords: ["pontzer", "hadza", "metabolism", "compensation"],
   },
   {
@@ -325,7 +325,7 @@ export const TOPICS: Topic[] = [
     title: "The Protein Leverage Hypothesis",
     genre: "nutrition",
     nature: "Hypothesis",
-    blurb: "We keep eating until a protein target is met, which drives overall calorie intake.",
+    question: "What is the protein leverage hypothesis, and how might a protein target influence total food intake?",
     keywords: ["simpson", "raubenheimer", "appetite", "diet"],
   },
   {
@@ -333,7 +333,7 @@ export const TOPICS: Topic[] = [
     title: "The Food Reward Hypothesis of Obesity",
     genre: "nutrition",
     nature: "Hypothesis",
-    blurb: "Palatability and reward, not just calories, shape how much we eat.",
+    question: "What is the food reward hypothesis of obesity, and how might palatability influence eating beyond calorie content?",
     keywords: ["hyperpalatable", "ultra-processed", "satiety"],
   },
 
@@ -343,7 +343,7 @@ export const TOPICS: Topic[] = [
     title: "The Malthusian Trap",
     genre: "history",
     nature: "Theory",
-    blurb: "Before industrialisation, income gains were absorbed by population growth.",
+    question: "What is the Malthusian trap, and why were income gains historically absorbed by population growth?",
     keywords: ["malthus", "clark", "pre-industrial", "living standards"],
   },
   {
@@ -351,7 +351,7 @@ export const TOPICS: Topic[] = [
     title: "The Great Divergence",
     genre: "history",
     nature: "Historical debate",
-    blurb: "Why parts of Europe pulled economically ahead of equally advanced Asian regions.",
+    question: "What is the Great Divergence, and why did parts of Europe pull economically ahead of comparable Asian regions?",
     keywords: ["pomeranz", "industrial revolution", "institutions"],
   },
   {
@@ -359,7 +359,7 @@ export const TOPICS: Topic[] = [
     title: "The Resource Curse",
     genre: "geography",
     nature: "Paradox",
-    blurb: "Countries rich in natural resources often grow more slowly than resource-poor ones.",
+    question: "What is the resource curse, and why can countries rich in natural resources experience weaker development?",
     keywords: ["dutch disease", "sachs", "warner", "oil"],
   },
   {
@@ -367,7 +367,7 @@ export const TOPICS: Topic[] = [
     title: "Geographic Determinism and Its Critics",
     genre: "geography",
     nature: "Contested theory",
-    blurb: "How much of development is decided by climate, soil and coastline?",
+    question: "What is geographic determinism, and what are the strongest criticisms of explaining development through geography alone?",
     keywords: ["diamond", "institutions", "acemoglu", "latitude"],
   },
   {
@@ -375,7 +375,7 @@ export const TOPICS: Topic[] = [
     title: "The Death of the Author",
     genre: "literature",
     nature: "Critical theory",
-    blurb: "Meaning is produced by readers, not sealed in the writer's intent.",
+    question: "What does the death of the author mean, and why might readers create meaning beyond a writer's intention?",
     keywords: ["barthes", "foucault", "interpretation"],
   },
   {
@@ -383,7 +383,7 @@ export const TOPICS: Topic[] = [
     title: "The Hero's Journey as a Universal Pattern",
     genre: "literature",
     nature: "Structural theory",
-    blurb: "Is the monomyth a real universal, or a pattern we impose after the fact?",
+    question: "What is the hero's journey, and is it a universal narrative pattern or a pattern imposed after the fact?",
     keywords: ["campbell", "monomyth", "narratology"],
   },
 
@@ -393,7 +393,7 @@ export const TOPICS: Topic[] = [
     title: "Survivorship Bias",
     genre: "general",
     nature: "Cognitive bias",
-    blurb: "We study the winners that remain and mistake their traits for causes.",
+    question: "What is survivorship bias, and why can studying only the winners lead us to mistake traits for causes?",
     keywords: ["wald", "abraham wald", "missing data", "advice"],
   },
   {
@@ -401,7 +401,7 @@ export const TOPICS: Topic[] = [
     title: "Chesterton's Fence",
     genre: "general",
     nature: "Mental model",
-    blurb: "Understand why a rule exists before you remove it.",
+    question: "What is Chesterton's Fence, and why should we understand a rule before deciding to remove it?",
     keywords: ["reform", "second-order thinking", "tradition"],
   },
   {
@@ -409,7 +409,7 @@ export const TOPICS: Topic[] = [
     title: "The Streetlight Effect",
     genre: "general",
     nature: "Research bias",
-    blurb: "We study what is easy to measure rather than what matters most.",
+    question: "What is the streetlight effect, and why do people search where measurement is easy instead of where the answer matters?",
     keywords: ["measurement", "data availability", "methodology"],
   },
 ];
