@@ -15,7 +15,7 @@ export const Route = createFileRoute("/topics")({
       {
         name: "description",
         content:
-          "Search and filter 95+ impromptu speaking topics — paradoxes, mental models and theories across psychology, economics, philosophy, marketing, tech and more.",
+          "Search and filter 100+ impromptu speaking topics — paradoxes, mental models and theories across psychology, economics, philosophy, marketing, tech and more.",
       },
       { property: "og:title", content: "Browse Speaking Topics by Genre — Grittt" },
       {

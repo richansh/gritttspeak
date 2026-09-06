@@ -68,7 +68,7 @@ function Home() {
     });
   }, [genres, query]);
 
-  const matches = pool.slice(0, topicsOpen ? 12 : 5);
+  const matches = pool;
 
   const spin = () => {
     if (pool.length === 0) return;
