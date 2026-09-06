@@ -136,25 +136,38 @@ function Home() {
         ))}
       </div>
 
-      {matches.length > 0 && (
-        <ul className="mt-3 space-y-2">
-          {matches.map((item) => (
-            <li key={item.id}>
-              <button
-                onClick={() => setTopic(item)}
-                className="glass flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left"
-              >
-                <span>
-                  <span className="block text-xs uppercase tracking-[0.16em] text-primary">
-                    {item.nature}
-                  </span>
-                  <span className="block text-sm font-medium">{item.title}</span>
-                </span>
-                <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-              </button>
-            </li>
-          ))}
-        </ul>
+      {pool.length > 0 && (
+        <div className="mt-3">
+          <Button
+            variant="ghost"
+            className="glass h-12 w-full justify-between rounded-2xl px-4 text-sm"
+            onClick={() => setTopicsOpen((open) => !open)}
+            aria-expanded={topicsOpen}
+          >
+            <span>{topicsOpen ? "Hide matching topics" : `Show matching topics (${pool.length})`}</span>
+            {topicsOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+          </Button>
+          {topicsOpen && (
+            <ul className="mt-2 max-h-80 space-y-2 overflow-y-auto pr-1">
+              {matches.map((item) => (
+                <li key={item.id}>
+                  <button
+                    onClick={() => setTopic(item)}
+                    className="glass flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left"
+                  >
+                    <span>
+                      <span className="block text-xs uppercase tracking-[0.16em] text-primary">
+                        {item.nature}
+                      </span>
+                      <span className="block text-sm font-medium">{item.title}</span>
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
 
       <section className="flex flex-1 flex-col items-center justify-center gap-8 py-10 text-center">
