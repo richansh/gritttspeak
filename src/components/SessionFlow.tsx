@@ -156,7 +156,7 @@ export function SessionFlow({
           <h1 className="mt-3 text-2xl font-semibold leading-snug text-card-foreground sm:text-3xl">
             {topic.title}
           </h1>
-          <p className="mt-3 text-sm text-muted-foreground">{topic.blurb}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{topic.question}</p>
           <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
             <span aria-hidden>{genre.icon}</span> {genre.label}
           </span>
