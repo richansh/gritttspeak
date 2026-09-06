@@ -11,13 +11,13 @@ import { useSessionSettings } from "@/lib/settings";
 export const Route = createFileRoute("/topics")({
   head: () => ({
     meta: [
-      { title: "Browse Speaking Topics by Genre — Unprompted" },
+      { title: "Browse Speaking Topics by Genre — Grittt" },
       {
         name: "description",
         content:
-          "Search and filter 45+ impromptu speaking topics — paradoxes, mental models and theories across psychology, economics, philosophy, marketing, tech and more.",
+          "Search and filter 100+ impromptu speaking topics — paradoxes, mental models and theories across psychology, economics, philosophy, marketing, tech and more.",
       },
-      { property: "og:title", content: "Browse Speaking Topics by Genre — Unprompted" },
+      { property: "og:title", content: "Browse Speaking Topics by Genre — Grittt" },
       {
         property: "og:description",
         content:
@@ -42,7 +42,7 @@ function Topics() {
       const haystack = [
         item.title,
         item.nature,
-        item.blurb,
+        item.question,
         genreOf(item.genre).label,
         ...item.keywords,
       ]
@@ -115,7 +115,7 @@ function Topics() {
                 {item.nature}
               </span>
               <h2 className="mt-2 text-lg font-semibold leading-snug">{item.title}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">{item.blurb}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{item.question}</p>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
                   <span aria-hidden>{g.icon}</span> {g.label}
