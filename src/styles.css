@@ -192,3 +192,72 @@
 @utility dial-drift {
   animation: dial-drift 70s linear infinite;
 }
+
+@keyframes motif-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(3deg);
+  }
+}
+
+@keyframes motif-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(8deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(3px, 7px, 0) rotate(-4deg);
+    opacity: 0.85;
+  }
+}
+
+@keyframes motif-float-delayed {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(4deg);
+  }
+  50% {
+    transform: translate3d(-4px, -6px, 0) rotate(-5deg);
+  }
+}
+
+@keyframes motif-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.2);
+  }
+}
+
+@utility motif-float {
+  animation: motif-float 8s ease-in-out infinite;
+}
+
+@utility motif-float-slow {
+  animation: motif-float-slow 11s ease-in-out infinite;
+}
+
+@utility motif-float-delayed {
+  animation: motif-float-delayed 13s ease-in-out 1.5s infinite;
+}
+
+@utility motif-dot {
+  animation: motif-dot 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motif-float,
+  .motif-float-slow,
+  .motif-float-delayed,
+  .motif-dot {
+    animation: none;
+  }
+}
