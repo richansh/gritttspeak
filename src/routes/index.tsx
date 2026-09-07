@@ -2,7 +2,18 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
-import { Search, ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  BookOpen,
+  Brain,
+  ChevronDown,
+  Compass,
+  Lightbulb,
+  Map,
+  Search,
+  Sparkles,
+  Star,
+  Telescope,
+} from "lucide-react";
 
 import { SessionFlow } from "@/components/SessionFlow";
 import { SettingsSheet } from "@/components/SettingsSheet";
@@ -42,7 +53,7 @@ function Home() {
   const [savedEmail, setSavedEmail] = useState(false);
   const [query, setQuery] = useState("");
   const [genres, setGenres] = useState<string[]>([]);
-  const [topicsOpen, setTopicsOpen] = useState(false);
+  const [genresOpen, setGenresOpen] = useState(false);
 
   const { settings, update } = useSessionSettings();
   const fetchProgress = useServerFn(getProgress);
@@ -68,8 +79,6 @@ function Home() {
     });
   }, [genres, query]);
 
-  const matches = pool;
-
   const spin = () => {
     if (pool.length === 0) return;
     setSpinning(true);
@@ -84,8 +93,28 @@ function Home() {
       current.includes(id) ? current.filter((g) => g !== id) : [...current, id],
     );
 
+  const genreSummary =
+    genres.length === 0
+      ? "All genres"
+      : genres.length === 1
+        ? genreOf(genres[0]).label
+        : `${genres.length} genres selected`;
+
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col px-5 pb-16 pt-6">
+    <main className="relative isolate mx-auto flex min-h-screen w-full max-w-xl flex-col overflow-hidden px-5 pb-16 pt-6">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <Telescope className="motif-float absolute left-[4%] top-[15%] size-9 -rotate-12 text-primary/30" />
+        <Star className="motif-float-slow absolute right-[7%] top-[23%] size-6 text-secondary-foreground/35" />
+        <Map className="motif-float-delayed absolute right-[1%] top-[43%] size-11 rotate-12 text-accent/45" />
+        <Brain className="motif-float-slow absolute bottom-[28%] left-[2%] size-10 -rotate-12 text-secondary-foreground/30" />
+        <BookOpen className="motif-float-delayed absolute bottom-[16%] right-[7%] size-9 rotate-6 text-primary/25" />
+        <Compass className="motif-float absolute bottom-[8%] left-[12%] size-7 -rotate-12 text-accent-foreground/25" />
+        <Lightbulb className="motif-float-slow absolute left-[1%] top-[60%] size-7 rotate-12 text-secondary-foreground/30" />
+        <Sparkles className="motif-float-delayed absolute right-[15%] top-[9%] size-5 text-primary/35" />
+        <span className="motif-dot absolute left-[18%] top-[31%] size-1.5 rounded-full bg-primary/45" />
+        <span className="motif-dot absolute right-[23%] top-[52%] size-1 rounded-full bg-secondary-foreground/40" />
+        <span className="motif-dot absolute bottom-[23%] left-[26%] size-1.5 rounded-full bg-accent-foreground/30" />
+      </div>
       <header className="flex items-center justify-between">
         <span className="glass rounded-full px-4 py-2 text-sm font-medium">
           🔥 {progress.data?.streak ?? 0} {progress.data?.streak === 1 ? "day" : "days"}
@@ -107,68 +136,51 @@ function Home() {
       </div>
 
       {/* Genre filters */}
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <button
-          onClick={() => setGenres([])}
-          className={`shrink-0 rounded-full border px-4 py-2 text-sm transition-colors ${
-            genres.length === 0
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border bg-card/40 text-muted-foreground"
-          }`}
+      <div className="relative mt-3">
+        <Button
+          variant="ghost"
+          className="glass h-12 w-full justify-between rounded-2xl px-4 text-sm"
+          onClick={() => setGenresOpen((open) => !open)}
+          aria-expanded={genresOpen}
+          aria-controls="genre-options"
         >
-          All
-        </button>
-        {GENRES.map((item) => (
-          <button
-            key={item.id}
-            onClick={() => toggleGenre(item.id)}
-            className={`shrink-0 rounded-full border px-4 py-2 text-sm transition-colors ${
-              genres.includes(item.id)
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-card/40 text-muted-foreground"
-            }`}
-          >
-            <span aria-hidden className="mr-1">
-              {item.icon}
-            </span>
-            {item.label}
-          </button>
-        ))}
-      </div>
+          <span className="flex items-center gap-2">
+            <span className="size-2 rounded-full bg-primary" aria-hidden />
+            {genreSummary}
+          </span>
+          <ChevronDown className={`size-4 transition-transform ${genresOpen ? "rotate-180" : ""}`} />
+        </Button>
 
-      {pool.length > 0 && (
-        <div className="mt-3">
-          <Button
-            variant="ghost"
-            className="glass h-12 w-full justify-between rounded-2xl px-4 text-sm"
-            onClick={() => setTopicsOpen((open) => !open)}
-            aria-expanded={topicsOpen}
+        {genresOpen && (
+          <div
+            id="genre-options"
+            className="glass animate-fade-in mt-2 grid grid-cols-2 gap-2 rounded-2xl p-2 sm:grid-cols-3"
           >
-            <span>{topicsOpen ? "Hide matching topics" : `Show matching topics (${pool.length})`}</span>
-            {topicsOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-          </Button>
-          {topicsOpen && (
-            <ul className="mt-2 max-h-80 space-y-2 overflow-y-auto pr-1">
-              {matches.map((item) => (
-                <li key={item.id}>
-                  <button
-                    onClick={() => setTopic(item)}
-                    className="glass flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left"
-                  >
-                    <span>
-                      <span className="block text-xs uppercase tracking-[0.16em] text-primary">
-                        {item.nature}
-                      </span>
-                      <span className="block text-sm font-medium">{item.title}</span>
-                    </span>
-                    <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+            <Button
+              variant="ghost"
+              className={`h-auto min-h-10 justify-start rounded-xl px-3 py-2 text-left text-xs ${
+                genres.length === 0 ? "bg-primary text-primary-foreground" : ""
+              }`}
+              onClick={() => setGenres([])}
+            >
+              All genres
+            </Button>
+            {GENRES.map((item) => (
+              <Button
+                key={item.id}
+                variant="ghost"
+                className={`h-auto min-h-10 justify-start rounded-xl px-3 py-2 text-left text-xs ${
+                  genres.includes(item.id) ? "bg-primary text-primary-foreground" : ""
+                }`}
+                onClick={() => toggleGenre(item.id)}
+              >
+                <span aria-hidden>{item.icon}</span>
+                <span className="truncate">{item.label}</span>
+              </Button>
+            ))}
+          </div>
+        )}
+      </div>
 
       <section className="flex flex-1 flex-col items-center justify-center gap-8 py-10 text-center">
         <div>
@@ -177,8 +189,7 @@ function Home() {
             <span className="block text-primary">spotlight.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-sm text-sm text-muted-foreground">
-            {pool.length} ideas in play. Research for {settings.prepMinutes} min, then speak for{" "}
-            {settings.speechMinutes} min.
+            Show up today, find your voice, and let tomorrow&apos;s confidence grow from the practice.
           </p>
         </div>
 
