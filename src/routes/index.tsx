@@ -97,7 +97,7 @@ function Home() {
     genres.length === 0
       ? "All genres"
       : genres.length === 1
-        ? genreOf(genres[0]).label
+        ? genreOf(genres[0] ?? "").label
         : `${genres.length} genres selected`;
 
   return (
