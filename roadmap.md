@@ -1,0 +1,2 @@
+- [x] Add recorded speech analysis with score and improvement feedback
+- [x] Enrich the ambient landscape background motifs

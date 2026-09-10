@@ -9,10 +9,18 @@ import {
   Compass,
   Lightbulb,
   Map,
+  Atom,
+  Gem,
+  LocateFixed,
+  NotebookPen,
+  Rocket,
+  Satellite,
   Search,
+  Shapes,
   Sparkles,
   Star,
   Telescope,
+  Waves,
 } from "lucide-react";
 
 import { SessionFlow } from "@/components/SessionFlow";
@@ -111,6 +119,14 @@ function Home() {
         <Compass className="motif-float absolute bottom-[8%] left-[12%] size-7 -rotate-12 text-accent-foreground/25" />
         <Lightbulb className="motif-float-slow absolute left-[1%] top-[60%] size-7 rotate-12 text-secondary-foreground/30" />
         <Sparkles className="motif-float-delayed absolute right-[15%] top-[9%] size-5 text-primary/35" />
+        <Satellite className="motif-float-delayed absolute left-[15%] top-[5%] size-6 -rotate-12 text-accent-foreground/25" />
+        <Rocket className="motif-float-slow absolute right-[18%] top-[34%] size-7 rotate-12 text-primary/25" />
+        <Atom className="motif-float absolute left-[5%] top-[39%] size-8 text-accent-foreground/25" />
+        <Gem className="motif-float-delayed absolute right-[3%] top-[67%] size-7 -rotate-12 text-secondary-foreground/30" />
+        <NotebookPen className="motif-float-slow absolute left-[8%] bottom-[36%] size-7 rotate-6 text-primary/25" />
+        <LocateFixed className="motif-float absolute right-[12%] bottom-[29%] size-6 text-accent-foreground/30" />
+        <Shapes className="motif-float-delayed absolute left-[30%] bottom-[10%] size-6 text-secondary-foreground/25" />
+        <Waves className="motif-float-slow absolute right-[29%] bottom-[5%] size-8 text-primary/20" />
         <span className="motif-dot absolute left-[18%] top-[31%] size-1.5 rounded-full bg-primary/45" />
         <span className="motif-dot absolute right-[23%] top-[52%] size-1 rounded-full bg-secondary-foreground/40" />
         <span className="motif-dot absolute bottom-[23%] left-[26%] size-1.5 rounded-full bg-accent-foreground/30" />
