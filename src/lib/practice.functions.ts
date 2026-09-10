@@ -168,3 +168,110 @@ export const explainTopic = createServerFn({ method: "POST" })
     if (!text) throw new Error("The AI returned an empty explanation.");
     return { explanation: text };
   });
+
+const speechFeedbackSchema = z.object({
+  audioBase64: z.string().min(100).max(15_000_000),
+  mimeType: z.string().max(80),
+  topic: z.string().max(200),
+  question: z.string().max(500),
+});
+
+export type SpeechFeedback = {
+  score: number;
+  summary: string;
+  strengths: string[];
+  improvements: string[];
+  deliveryTip: string;
+};
+
+function parseFeedback(raw: string): SpeechFeedback {
+  const cleaned = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+  const parsed = JSON.parse(cleaned) as Partial<SpeechFeedback>;
+
+  if (
+    typeof parsed.score !== "number" ||
+    typeof parsed.summary !== "string" ||
+    !Array.isArray(parsed.strengths) ||
+    !Array.isArray(parsed.improvements) ||
+    typeof parsed.deliveryTip !== "string"
+  ) {
+    throw new Error("The AI returned an incomplete speech review.");
+  }
+
+  return {
+    score: Math.max(0, Math.min(10, Math.round(parsed.score * 10) / 10)),
+    summary: parsed.summary,
+    strengths: parsed.strengths.filter((item): item is string => typeof item === "string").slice(0, 3),
+    improvements: parsed.improvements
+      .filter((item): item is string => typeof item === "string")
+      .slice(0, 3),
+    deliveryTip: parsed.deliveryTip,
+  };
+}
+
+export const analyzeSpeech = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => speechFeedbackSchema.parse(data))
+  .handler(async ({ data }) => {
+    const apiKey = process.env["LOVABLE_API_KEY"];
+    if (!apiKey) throw new Error("AI is not configured yet.");
+
+    const format = data.mimeType.includes("mp4") ? "m4a" : "webm";
+    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Lovable-API-Key": apiKey,
+        "X-Lovable-AIG-SDK": "fetch",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-3.8-flash",
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a kind but rigorous public-speaking coach. Listen to the complete audio and evaluate the speaker's ideas, structure, relevance to the prompt, clarity, pacing, fluency, and confidence. Give actionable feedback that a student can use in their next attempt. Return only valid JSON with exactly these keys: score (number from 0 to 10), summary (one concise paragraph), strengths (array of up to 3 short strings), improvements (array of up to 3 short strings), deliveryTip (one practical sentence). Do not invent details that are not audible.",
+          },
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: `Topic: ${data.topic}\nPrompt: ${data.question}\nReview this extempore speech against the prompt.`,
+              },
+              {
+                type: "input_audio",
+                input_audio: { data: data.audioBase64, format },
+              },
+            ],
+          },
+        ],
+      }),
+    });
+
+    if (!res.ok) {
+      const message = await res.text();
+      if (res.status === 429) throw new Error("Too many speech reviews right now — try again in a moment.");
+      if (res.status === 402) throw new Error("AI credits are exhausted for this workspace.");
+      if (res.status === 403) throw new Error("AI speech review is blocked for this workspace.");
+      throw new Error(`AI speech review failed (${res.status}): ${message.slice(0, 200)}`);
+    }
+
+    const json = (await res.json()) as {
+      choices?: { message?: { content?: string | { text?: string }[] } }[];
+    };
+    const content = json.choices?.[0]?.message?.content;
+    const text =
+      typeof content === "string"
+        ? content
+        : content?.map((part) => part.text ?? "").join("") ?? "";
+    if (!text.trim()) throw new Error("The AI returned an empty speech review.");
+
+    try {
+      return parseFeedback(text);
+    } catch (error) {
+      throw new Error(error instanceof Error ? error.message : "The AI returned an unreadable speech review.");
+    }
+  });
