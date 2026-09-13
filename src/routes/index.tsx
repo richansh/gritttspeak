@@ -205,7 +205,7 @@ function Home() {
             <span className="block text-primary">spotlight.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-sm text-sm text-muted-foreground">
-            Show up today, find your voice, and let tomorrow&apos;s confidence grow from the practice.
+            Spin a topic, research for {settings.prepMinutes} min, then speak for {settings.speechMinutes} min.
           </p>
         </div>
 
