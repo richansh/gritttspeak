@@ -101,8 +101,10 @@ export const completeSession = createServerFn({ method: "POST" })
       speakerId = created.id;
     }
 
+    if (!speakerId) throw new Error("Could not create a speaker profile.");
+
     await supabaseAdmin.from("practice_sessions").insert({
-      speaker_id: speakerId!,
+      speaker_id: speakerId,
       topic_id: data.topicId,
       topic_title: data.topicTitle,
       genre: data.genre,
@@ -179,9 +181,18 @@ const speechFeedbackSchema = z.object({
 export type SpeechFeedback = {
   score: number;
   summary: string;
+  categoryScores: {
+    ideas: number;
+    structure: number;
+    clarity: number;
+    delivery: number;
+  };
+  strongestMoment: string;
+  priorityFocus: string;
   strengths: string[];
   improvements: string[];
   deliveryTip: string;
+  nextAttemptDrill: string;
 };
 
 function parseFeedback(raw: string): SpeechFeedback {
@@ -194,21 +205,40 @@ function parseFeedback(raw: string): SpeechFeedback {
   if (
     typeof parsed.score !== "number" ||
     typeof parsed.summary !== "string" ||
+    typeof parsed.categoryScores !== "object" ||
+    parsed.categoryScores === null ||
+    typeof parsed.categoryScores.ideas !== "number" ||
+    typeof parsed.categoryScores.structure !== "number" ||
+    typeof parsed.categoryScores.clarity !== "number" ||
+    typeof parsed.categoryScores.delivery !== "number" ||
+    typeof parsed.strongestMoment !== "string" ||
+    typeof parsed.priorityFocus !== "string" ||
     !Array.isArray(parsed.strengths) ||
     !Array.isArray(parsed.improvements) ||
-    typeof parsed.deliveryTip !== "string"
+    typeof parsed.deliveryTip !== "string" ||
+    typeof parsed.nextAttemptDrill !== "string"
   ) {
     throw new Error("The AI returned an incomplete speech review.");
   }
 
+  const clamp = (value: number) => Math.max(0, Math.min(10, Math.round(value * 10) / 10));
   return {
-    score: Math.max(0, Math.min(10, Math.round(parsed.score * 10) / 10)),
+    score: clamp(parsed.score),
     summary: parsed.summary,
+    categoryScores: {
+      ideas: clamp(parsed.categoryScores.ideas),
+      structure: clamp(parsed.categoryScores.structure),
+      clarity: clamp(parsed.categoryScores.clarity),
+      delivery: clamp(parsed.categoryScores.delivery),
+    },
+    strongestMoment: parsed.strongestMoment,
+    priorityFocus: parsed.priorityFocus,
     strengths: parsed.strengths.filter((item): item is string => typeof item === "string").slice(0, 3),
     improvements: parsed.improvements
       .filter((item): item is string => typeof item === "string")
       .slice(0, 3),
     deliveryTip: parsed.deliveryTip,
+    nextAttemptDrill: parsed.nextAttemptDrill,
   };
 }
 
@@ -232,7 +262,7 @@ export const analyzeSpeech = createServerFn({ method: "POST" })
           {
             role: "system",
             content:
-              "You are a kind but rigorous public-speaking coach. Listen to the complete audio and evaluate the speaker's ideas, structure, relevance to the prompt, clarity, pacing, fluency, and confidence. Give actionable feedback that a student can use in their next attempt. Return only valid JSON with exactly these keys: score (number from 0 to 10), summary (one concise paragraph), strengths (array of up to 3 short strings), improvements (array of up to 3 short strings), deliveryTip (one practical sentence). Do not invent details that are not audible.",
+              "You are a kind but rigorous extempore speaking coach. Listen to the complete audio and evaluate relevance, depth of ideas, structure, clarity, fluency, pacing, and confidence. Be specific to what was actually said and heard. Prioritize the single change that would most improve the next attempt. Return only valid JSON with exactly these keys: score (0-10), summary (2 concise sentences), categoryScores (object with ideas, structure, clarity, delivery; each 0-10), strongestMoment (one specific observed moment), priorityFocus (one short phrase), strengths (exactly 2 concise evidence-based strings), improvements (exactly 2 prioritized actionable strings), deliveryTip (one practical sentence), nextAttemptDrill (one concrete 2-minute drill). Never invent quotes, timing, word counts, filler-word counts, or details not audible.",
           },
           {
             role: "user",
