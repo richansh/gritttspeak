@@ -15,13 +15,14 @@ export function SpinWheel({
   const segments = 12;
 
   return (
-    <div className="relative mx-auto aspect-square w-[min(78vw,19rem)]">
+    <div className="group relative mx-auto aspect-square w-[min(72vw,18rem)]">
       {/* halo */}
-      <div className="pointer-events-none absolute -inset-6 rounded-full bg-primary/10 blur-3xl" />
+      <div className="pointer-events-none absolute -inset-5 rounded-full bg-accent/15 blur-3xl transition-colors group-hover:bg-primary/20" />
+      <div className="pointer-events-none absolute -inset-2 rounded-full border border-primary/10" />
 
       {/* rotating glass dial */}
       <div
-        className={`glass-dial absolute inset-0 rounded-full ${spinning ? "dial-spin" : "dial-drift"}`}
+        className={`glass-dial absolute inset-0 overflow-hidden rounded-full shadow-[inset_0_0_36px_color-mix(in_oklab,var(--primary)_10%,transparent)] ${spinning ? "dial-spin" : "dial-drift"}`}
       >
         <svg viewBox="0 0 200 200" className="h-full w-full opacity-70">
           {Array.from({ length: segments }).map((_, index) => {
@@ -64,11 +65,11 @@ export function SpinWheel({
           <Sparkles className="spin-slow size-9 text-primary" />
         ) : (
           <>
-            <span className="font-display text-3xl font-semibold uppercase tracking-[0.14em] text-foreground">
+            <span className="font-display text-4xl font-semibold text-foreground">
               Spin
             </span>
-            <span className="mt-1 text-[0.65rem] uppercase tracking-[0.28em] text-muted-foreground">
-              one idea
+            <span className="mt-1 text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+              find your prompt
             </span>
           </>
         )}

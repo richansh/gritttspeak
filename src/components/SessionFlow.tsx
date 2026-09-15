@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Lightbulb, Loader2, Mic, Sparkles, Square, X } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Lightbulb, Loader2, Mic, Sparkles, Square, Target, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { RingTimer } from "@/components/RingTimer";
@@ -167,10 +167,18 @@ export function SessionFlow({
   };
 
   const urgent = phase === "speech" && remaining <= 10;
+  const categoryScores = feedback
+    ? [
+        ["Ideas", feedback.categoryScores.ideas],
+        ["Structure", feedback.categoryScores.structure],
+        ["Clarity", feedback.categoryScores.clarity],
+        ["Delivery", feedback.categoryScores.delivery],
+      ] as const
+    : [];
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-stage/95 backdrop-blur-sm">
-      <div className="mx-auto flex min-h-full w-full max-w-xl flex-col gap-6 px-5 pb-16 pt-5">
+      <div className="coach-grid mx-auto flex min-h-full w-full max-w-3xl flex-col gap-6 px-5 pb-16 pt-5 sm:px-8">
         <div className="flex items-center justify-between">
           <span className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
             {phase === "setup"
@@ -186,7 +194,7 @@ export function SessionFlow({
           </Button>
         </div>
 
-        <div className="cue-card rounded-3xl p-6 text-center">
+        <div className="cue-card rounded-2xl p-6 text-center">
           <span className="text-xs uppercase tracking-[0.2em] text-primary">{topic.nature}</span>
           <h1 className="mt-3 text-2xl font-semibold leading-snug text-card-foreground sm:text-3xl">
             {topic.title}
@@ -199,7 +207,7 @@ export function SessionFlow({
 
         {phase === "setup" && (
           <div className="space-y-6">
-            <div className="glass rounded-3xl p-6">
+              <div className="glass rounded-2xl p-6">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-muted-foreground">Research time</span>
                 <span className="timer-numerals text-2xl text-primary">{prepMinutes} min</span>
@@ -295,7 +303,7 @@ export function SessionFlow({
         {phase === "review" && (
           <div className="space-y-5">
             {audioUrl ? (
-              <div className="rounded-3xl border border-border bg-card/60 p-5">
+              <div className="rounded-2xl border border-border bg-card/60 p-5">
                 <p className="mb-3 text-sm text-muted-foreground">Listen back</p>
                 <audio controls src={audioUrl} className="w-full" />
               </div>
@@ -306,7 +314,7 @@ export function SessionFlow({
             )}
 
             {audioBlob && (
-              <div className="glass rounded-3xl p-5">
+              <div className="glass rounded-2xl p-5">
                 <div className="flex items-start gap-3">
                   <span className="rounded-2xl bg-primary/10 p-3 text-primary">
                     <Sparkles className="size-5" />
@@ -331,24 +339,52 @@ export function SessionFlow({
             )}
 
             {feedback && (
-              <div className="space-y-4">
-                <div className="cue-card flex items-center gap-4 rounded-3xl p-5">
-                  <div className="flex size-20 shrink-0 flex-col items-center justify-center rounded-full border-2 border-primary/40 bg-card/50">
-                    <span className="timer-numerals text-3xl font-semibold text-primary">
+              <div className="animate-fade-in space-y-4">
+                <div className="cue-card grid gap-5 rounded-2xl p-5 sm:grid-cols-[auto_1fr] sm:items-center">
+                  <div className="relative mx-auto flex size-28 shrink-0 flex-col items-center justify-center rounded-full border-[6px] border-primary/20 bg-card/60 shadow-inner">
+                    <span className="timer-numerals text-4xl font-bold text-primary">
                       {feedback.score.toFixed(1)}
                     </span>
-                    <span className="text-[0.6rem] uppercase tracking-[0.18em] text-muted-foreground">
+                    <span className="text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">
                       out of 10
                     </span>
                   </div>
                   <div>
-                    <p className="text-xs uppercase tracking-[0.18em] text-primary">Coach&apos;s read</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Coach&apos;s read</p>
+                    <h2 className="display-type mt-2 text-2xl text-card-foreground">{feedback.priorityFocus}</h2>
                     <p className="mt-2 text-sm leading-relaxed text-card-foreground">{feedback.summary}</p>
                   </div>
                 </div>
 
+                <div className="glass rounded-2xl p-5">
+                  <div className="mb-4 flex items-center justify-between">
+                    <p className="text-sm font-semibold text-card-foreground">Performance breakdown</p>
+                    <span className="text-xs text-muted-foreground">0–10</span>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {categoryScores.map(([label, score]) => (
+                      <div key={label}>
+                        <div className="mb-2 flex justify-between text-xs">
+                          <span className="font-medium text-card-foreground">{label}</span>
+                          <span className="timer-numerals font-semibold text-primary">{score.toFixed(1)}</span>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-full bg-muted">
+                          <div className="score-bar h-full rounded-full transition-all duration-700" style={{ width: `${score * 10}%` }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
+                  <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                    <Sparkles className="size-4" /> Strongest moment
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-card-foreground">{feedback.strongestMoment}</p>
+                </div>
+
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="glass rounded-3xl p-5">
+                  <div className="glass rounded-2xl p-5">
                     <p className="flex items-center gap-2 text-sm font-semibold text-card-foreground">
                       <CheckCircle2 className="size-4 text-primary" /> What worked
                     </p>
@@ -356,7 +392,7 @@ export function SessionFlow({
                       {feedback.strengths.map((item) => <li key={item}>• {item}</li>)}
                     </ul>
                   </div>
-                  <div className="glass rounded-3xl p-5">
+                  <div className="glass rounded-2xl p-5">
                     <p className="flex items-center gap-2 text-sm font-semibold text-card-foreground">
                       <Lightbulb className="size-4 text-primary" /> Try next time
                     </p>
@@ -366,8 +402,14 @@ export function SessionFlow({
                   </div>
                 </div>
 
-                <div className="rounded-3xl border border-primary/20 bg-primary/5 p-5 text-sm leading-relaxed text-card-foreground">
+                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl border border-border bg-card/65 p-5 text-sm leading-relaxed text-card-foreground">
                   <span className="font-semibold">One delivery move: </span>{feedback.deliveryTip}
+                </div>
+                <div className="rounded-2xl border border-primary/25 bg-primary/8 p-5 text-sm leading-relaxed text-card-foreground">
+                  <p className="flex items-center gap-2 font-semibold"><Target className="size-4 text-primary" /> Next-attempt drill</p>
+                  <p className="mt-2 text-muted-foreground">{feedback.nextAttemptDrill}</p>
+                </div>
                 </div>
               </div>
             )}
@@ -375,16 +417,17 @@ export function SessionFlow({
             <Button
               size="lg"
               variant="secondary"
-              className="h-14 w-full rounded-2xl text-base font-semibold"
+               className="h-14 w-full rounded-xl text-base font-semibold"
               disabled={explaining}
               onClick={() => void generateExplanation()}
             >
               {explaining && <Loader2 className="mr-2 size-5 animate-spin" />}
-              {explanation ? "Regenerate Model Explanation" : "Show a Model Explanation"}
+               {explanation ? "Regenerate Model Explanation" : "Show a Model Explanation"}
+               <ArrowUpRight className="ml-1 size-4" />
             </Button>
 
             {explanation && (
-              <div className="rounded-3xl border border-border bg-card/60 p-5 text-sm leading-relaxed text-card-foreground">
+               <div className="rounded-2xl border border-border bg-card/60 p-5 text-sm leading-relaxed text-card-foreground">
                 {explanation}
               </div>
             )}
