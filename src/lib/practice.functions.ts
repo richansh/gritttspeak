@@ -1,6 +1,63 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+async function readResponsesStream(res: Response): Promise<string> {
+  if (!res.body) return "";
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let output = "";
+
+  while (true) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    buffer += decoder.decode(chunk.value, { stream: true });
+    const events = buffer.split("\n\n");
+    buffer = events.pop() ?? "";
+    for (const event of events) {
+      for (const line of event.split("\n")) {
+        if (!line.startsWith("data: ")) continue;
+        const payload = line.slice(6);
+        if (payload === "[DONE]") continue;
+        try {
+          const parsed = JSON.parse(payload) as { type?: string; delta?: string };
+          if (parsed.type === "response.output_text.delta" && parsed.delta) output += parsed.delta;
+        } catch {
+          // Ignore incomplete or non-JSON stream metadata.
+        }
+      }
+    }
+  }
+  return output.trim();
+}
+
+async function callLovableResponses(apiKey: string, input: unknown): Promise<string> {
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Lovable-API-Key": apiKey,
+      "X-Lovable-AIG-SDK": "fetch",
+    },
+    body: JSON.stringify({
+      model: "openai/gpt-6-astra",
+      input,
+      stream: true,
+      store: false,
+      reasoning: { effort: "medium", summary: "auto" },
+      include: ["reasoning.encrypted_content"],
+    }),
+  });
+
+  if (!res.ok) {
+    const message = await res.text();
+    throw new Error(`AI request failed (${res.status}): ${message.slice(0, 300)}`);
+  }
+  const text = await readResponsesStream(res);
+  if (!text) throw new Error("The AI returned an empty response.");
+  return text;
+}
+
 const deviceSchema = z.object({ deviceId: z.string().min(8).max(64) });
 
 function today(): string {
@@ -136,38 +193,17 @@ export const explainTopic = createServerFn({ method: "POST" })
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) throw new Error("AI is not configured yet.");
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+    const text = await callLovableResponses(apiKey, [
+      {
+        role: "developer",
+        content:
+          "Write a model answer for an impromptu speech. Reply with 4-6 sentences of plain spoken English, no headings, bullets, or markdown. Open with a crisp definition, give one concrete example or study, and close with a memorable takeaway. Stay accurate and specific.",
       },
-      body: JSON.stringify({
-        model: "google/gemini-3.7-flash",
-        messages: [
-          {
-            role: "system",
-            content:
-              "You write model answers for one-minute impromptu speeches. Reply with 4-6 sentences of plain spoken English, no headings, no bullet points, no markdown. Open with a crisp definition, give one concrete example or study, and close with a memorable takeaway. Stay accurate and specific.",
-          },
-          {
-            role: "user",
-            content: `Topic: "${data.title}" (genre: ${data.genre}). Give a model 1-minute spoken explanation.`,
-          },
-        ],
-      }),
-    });
-
-    if (!res.ok) {
-      const message = await res.text();
-      if (res.status === 429) throw new Error("Too many requests right now — try again in a moment.");
-      if (res.status === 402) throw new Error("AI credits are exhausted for this workspace.");
-      throw new Error(`AI request failed (${res.status}): ${message.slice(0, 200)}`);
-    }
-
-    const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    const text = json.choices?.[0]?.message?.content?.trim();
-    if (!text) throw new Error("The AI returned an empty explanation.");
+      {
+        role: "user",
+        content: `Topic: "${data.title}" (genre: ${data.genre}). Give a model spoken explanation.`,
+      },
+    ]);
     return { explanation: text };
   });
 
@@ -249,55 +285,26 @@ export const analyzeSpeech = createServerFn({ method: "POST" })
     if (!apiKey) throw new Error("AI is not configured yet.");
 
     const format = data.mimeType.includes("mp4") ? "m4a" : "webm";
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Lovable-API-Key": apiKey,
-        "X-Lovable-AIG-SDK": "fetch",
+    const text = await callLovableResponses(apiKey, [
+      {
+        role: "developer",
+        content:
+          "You are a kind but rigorous extempore speaking coach. Listen to the complete audio and evaluate relevance, depth of ideas, structure, clarity, fluency, pacing, and confidence. Be specific to what was actually said and heard. Prioritize the single change that would most improve the next attempt. Return only valid JSON with exactly these keys: score (0-10), summary (2 concise sentences), categoryScores (object with ideas, structure, clarity, delivery; each 0-10), strongestMoment (one specific observed moment), priorityFocus (one short phrase), strengths (exactly 2 concise evidence-based strings), improvements (exactly 2 prioritized actionable strings), deliveryTip (one practical sentence), nextAttemptDrill (one concrete 2-minute drill). Never invent quotes, timing, word counts, filler-word counts, or details not audible.",
       },
-      body: JSON.stringify({
-        model: "google/gemini-3.8-flash",
-        messages: [
+      {
+        role: "user",
+        content: [
           {
-            role: "system",
-            content:
-              "You are a kind but rigorous extempore speaking coach. Listen to the complete audio and evaluate relevance, depth of ideas, structure, clarity, fluency, pacing, and confidence. Be specific to what was actually said and heard. Prioritize the single change that would most improve the next attempt. Return only valid JSON with exactly these keys: score (0-10), summary (2 concise sentences), categoryScores (object with ideas, structure, clarity, delivery; each 0-10), strongestMoment (one specific observed moment), priorityFocus (one short phrase), strengths (exactly 2 concise evidence-based strings), improvements (exactly 2 prioritized actionable strings), deliveryTip (one practical sentence), nextAttemptDrill (one concrete 2-minute drill). Never invent quotes, timing, word counts, filler-word counts, or details not audible.",
+            type: "input_text",
+            text: `Topic: ${data.topic}\nPrompt: ${data.question}\nReview this extempore speech against the prompt.`,
           },
           {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: `Topic: ${data.topic}\nPrompt: ${data.question}\nReview this extempore speech against the prompt.`,
-              },
-              {
-                type: "input_audio",
-                input_audio: { data: data.audioBase64, format },
-              },
-            ],
+            type: "input_audio",
+            input_audio: { data: data.audioBase64, format },
           },
         ],
-      }),
-    });
-
-    if (!res.ok) {
-      const message = await res.text();
-      if (res.status === 429) throw new Error("Too many speech reviews right now — try again in a moment.");
-      if (res.status === 402) throw new Error("AI credits are exhausted for this workspace.");
-      if (res.status === 403) throw new Error("AI speech review is blocked for this workspace.");
-      throw new Error(`AI speech review failed (${res.status}): ${message.slice(0, 200)}`);
-    }
-
-    const json = (await res.json()) as {
-      choices?: { message?: { content?: string | { text?: string }[] } }[];
-    };
-    const content = json.choices?.[0]?.message?.content;
-    const text =
-      typeof content === "string"
-        ? content
-        : content?.map((part) => part.text ?? "").join("") ?? "";
-    if (!text.trim()) throw new Error("The AI returned an empty speech review.");
+      },
+    ]);
 
     try {
       return parseFeedback(text);
