@@ -1,6 +1,94 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+async function readResponsesStream(res: Response): Promise<string> {
+  if (!res.body) return "";
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let output = "";
+
+  while (true) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    buffer += decoder.decode(chunk.value, { stream: true });
+    const events = buffer.split("\n\n");
+    buffer = events.pop() ?? "";
+    for (const event of events) {
+      for (const line of event.split("\n")) {
+        if (!line.startsWith("data: ")) continue;
+        const payload = line.slice(6);
+        if (payload === "[DONE]") continue;
+        try {
+          const parsed = JSON.parse(payload) as { type?: string; delta?: string };
+          if (parsed.type === "response.output_text.delta" && parsed.delta) output += parsed.delta;
+        } catch {
+          // Ignore incomplete or non-JSON stream metadata.
+        }
+      }
+    }
+  }
+  return output.trim();
+}
+
+async function callLovableResponses(apiKey: string, input: unknown): Promise<string> {
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Lovable-API-Key": apiKey,
+      "X-Lovable-AIG-SDK": "fetch",
+    },
+    body: JSON.stringify({
+      model: "openai/gpt-6-astra",
+      input,
+      stream: true,
+      store: false,
+      reasoning: { effort: "medium", summary: "auto" },
+      include: ["reasoning.encrypted_content"],
+    }),
+  });
+
+  if (!res.ok) {
+    const message = await res.text();
+    throw new Error(`AI request failed (${res.status}): ${message.slice(0, 300)}`);
+  }
+  const text = await readResponsesStream(res);
+  if (!text) throw new Error("The AI returned an empty response.");
+  return text;
+}
+
+async function transcribeSpeech(
+  apiKey: string,
+  audioBase64: string,
+  format: "m4a" | "webm",
+): Promise<string> {
+  const bytes = Uint8Array.from(atob(audioBase64), (character) => character.charCodeAt(0));
+  const mimeType = format === "m4a" ? "audio/mp4" : "audio/webm";
+  const form = new FormData();
+  form.append("model", "google/gemini-3.5-transcribe");
+  form.append("file", new Blob([bytes], { type: mimeType }), `speech.${format}`);
+
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/audio/transcriptions", {
+    method: "POST",
+    headers: {
+      "Lovable-API-Key": apiKey,
+      "X-Lovable-AIG-SDK": "fetch",
+    },
+    body: form,
+  });
+
+  if (!res.ok) {
+    const message = await res.text();
+    throw new Error(`Speech transcription failed (${res.status}): ${message.slice(0, 300)}`);
+  }
+
+  const json = (await res.json()) as { text?: string };
+  const transcript = json.text?.trim() ?? "";
+  if (!transcript) throw new Error("The speech transcript was empty.");
+  return transcript;
+}
+
 const deviceSchema = z.object({ deviceId: z.string().min(8).max(64) });
 
 function today(): string {
@@ -136,38 +224,17 @@ export const explainTopic = createServerFn({ method: "POST" })
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) throw new Error("AI is not configured yet.");
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+    const text = await callLovableResponses(apiKey, [
+      {
+        role: "developer",
+        content:
+          "Write a model answer for an impromptu speech. Reply with 4-6 sentences of plain spoken English, no headings, bullets, or markdown. Open with a crisp definition, give one concrete example or study, and close with a memorable takeaway. Stay accurate and specific.",
       },
-      body: JSON.stringify({
-        model: "google/gemini-3.7-flash",
-        messages: [
-          {
-            role: "system",
-            content:
-              "You write model answers for one-minute impromptu speeches. Reply with 4-6 sentences of plain spoken English, no headings, no bullet points, no markdown. Open with a crisp definition, give one concrete example or study, and close with a memorable takeaway. Stay accurate and specific.",
-          },
-          {
-            role: "user",
-            content: `Topic: "${data.title}" (genre: ${data.genre}). Give a model 1-minute spoken explanation.`,
-          },
-        ],
-      }),
-    });
-
-    if (!res.ok) {
-      const message = await res.text();
-      if (res.status === 429) throw new Error("Too many requests right now — try again in a moment.");
-      if (res.status === 402) throw new Error("AI credits are exhausted for this workspace.");
-      throw new Error(`AI request failed (${res.status}): ${message.slice(0, 200)}`);
-    }
-
-    const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    const text = json.choices?.[0]?.message?.content?.trim();
-    if (!text) throw new Error("The AI returned an empty explanation.");
+      {
+        role: "user",
+        content: `Topic: "${data.title}" (genre: ${data.genre}). Give a model spoken explanation.`,
+      },
+    ]);
     return { explanation: text };
   });
 
@@ -249,55 +316,18 @@ export const analyzeSpeech = createServerFn({ method: "POST" })
     if (!apiKey) throw new Error("AI is not configured yet.");
 
     const format = data.mimeType.includes("mp4") ? "m4a" : "webm";
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Lovable-API-Key": apiKey,
-        "X-Lovable-AIG-SDK": "fetch",
+    const transcript = await transcribeSpeech(apiKey, data.audioBase64, format);
+    const text = await callLovableResponses(apiKey, [
+      {
+        role: "developer",
+        content:
+          "You are a kind but rigorous extempore speaking coach. Evaluate the supplied transcript for relevance, depth of ideas, structure, clarity, and fluency. Be specific to what was actually said. Since you have a transcript rather than acoustic evidence, do not claim to assess vocal confidence, volume, pace, pauses, pronunciation, or tone; score delivery only from verbal fluency and phrasing, and state that limitation where relevant. Prioritize the single change that would most improve the next attempt. Return only valid JSON with exactly these keys: score (0-10), summary (2 concise sentences), categoryScores (object with ideas, structure, clarity, delivery; each 0-10), strongestMoment (one specific observed moment), priorityFocus (one short phrase), strengths (exactly 2 concise evidence-based strings), improvements (exactly 2 prioritized actionable strings), deliveryTip (one practical sentence), nextAttemptDrill (one concrete 2-minute drill). Never invent quotes, timing, word counts, filler-word counts, or details absent from the transcript.",
       },
-      body: JSON.stringify({
-        model: "google/gemini-3.8-flash",
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are a kind but rigorous extempore speaking coach. Listen to the complete audio and evaluate relevance, depth of ideas, structure, clarity, fluency, pacing, and confidence. Be specific to what was actually said and heard. Prioritize the single change that would most improve the next attempt. Return only valid JSON with exactly these keys: score (0-10), summary (2 concise sentences), categoryScores (object with ideas, structure, clarity, delivery; each 0-10), strongestMoment (one specific observed moment), priorityFocus (one short phrase), strengths (exactly 2 concise evidence-based strings), improvements (exactly 2 prioritized actionable strings), deliveryTip (one practical sentence), nextAttemptDrill (one concrete 2-minute drill). Never invent quotes, timing, word counts, filler-word counts, or details not audible.",
-          },
-          {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: `Topic: ${data.topic}\nPrompt: ${data.question}\nReview this extempore speech against the prompt.`,
-              },
-              {
-                type: "input_audio",
-                input_audio: { data: data.audioBase64, format },
-              },
-            ],
-          },
-        ],
-      }),
-    });
-
-    if (!res.ok) {
-      const message = await res.text();
-      if (res.status === 429) throw new Error("Too many speech reviews right now — try again in a moment.");
-      if (res.status === 402) throw new Error("AI credits are exhausted for this workspace.");
-      if (res.status === 403) throw new Error("AI speech review is blocked for this workspace.");
-      throw new Error(`AI speech review failed (${res.status}): ${message.slice(0, 200)}`);
-    }
-
-    const json = (await res.json()) as {
-      choices?: { message?: { content?: string | { text?: string }[] } }[];
-    };
-    const content = json.choices?.[0]?.message?.content;
-    const text =
-      typeof content === "string"
-        ? content
-        : content?.map((part) => part.text ?? "").join("") ?? "";
-    if (!text.trim()) throw new Error("The AI returned an empty speech review.");
+      {
+        role: "user",
+        content: `Topic: ${data.topic}\nPrompt: ${data.question}\nSpeech transcript:\n${transcript}\n\nReview this extempore speech against the prompt.`,
+      },
+    ]);
 
     try {
       return parseFeedback(text);

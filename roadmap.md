@@ -1,2 +1,4 @@
 - [x] Add recorded speech analysis with score and improvement feedback
 - [x] Enrich the ambient landscape background motifs
+- [x] Redesign the home experience as a warm editorial coaching dashboard
+- [x] Expand AI feedback with category scores, evidence, priorities, and a next-attempt drill
