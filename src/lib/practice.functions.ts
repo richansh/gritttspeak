@@ -63,31 +63,19 @@ async function transcribeSpeech(
   audioBase64: string,
   format: "m4a" | "webm",
 ): Promise<string> {
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const bytes = Uint8Array.from(atob(audioBase64), (character) => character.charCodeAt(0));
+  const mimeType = format === "m4a" ? "audio/mp4" : "audio/webm";
+  const form = new FormData();
+  form.append("model", "google/gemini-3.5-transcribe");
+  form.append("file", new Blob([bytes], { type: mimeType }), `speech.${format}`);
+
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/audio/transcriptions", {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
       "Lovable-API-Key": apiKey,
       "X-Lovable-AIG-SDK": "fetch",
     },
-    body: JSON.stringify({
-      model: "google/gemini-3.5-transcribe",
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text: "Transcribe this speech faithfully. Return only the spoken words, without commentary.",
-            },
-            {
-              type: "input_audio",
-              input_audio: { data: audioBase64, format },
-            },
-          ],
-        },
-      ],
-    }),
+    body: form,
   });
 
   if (!res.ok) {
@@ -95,14 +83,8 @@ async function transcribeSpeech(
     throw new Error(`Speech transcription failed (${res.status}): ${message.slice(0, 300)}`);
   }
 
-  const json = (await res.json()) as {
-    choices?: { message?: { content?: string | { text?: string }[] } }[];
-  };
-  const content = json.choices?.[0]?.message?.content;
-  const transcript =
-    typeof content === "string"
-      ? content.trim()
-      : content?.map((part) => part.text ?? "").join("").trim() ?? "";
+  const json = (await res.json()) as { text?: string };
+  const transcript = json.text?.trim() ?? "";
   if (!transcript) throw new Error("The speech transcript was empty.");
   return transcript;
 }
