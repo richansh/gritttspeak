@@ -58,6 +58,55 @@ async function callLovableResponses(apiKey: string, input: unknown): Promise<str
   return text;
 }
 
+async function transcribeSpeech(
+  apiKey: string,
+  audioBase64: string,
+  format: "m4a" | "webm",
+): Promise<string> {
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Lovable-API-Key": apiKey,
+      "X-Lovable-AIG-SDK": "fetch",
+    },
+    body: JSON.stringify({
+      model: "google/gemini-3.5-transcribe",
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: "Transcribe this speech faithfully. Return only the spoken words, without commentary.",
+            },
+            {
+              type: "input_audio",
+              input_audio: { data: audioBase64, format },
+            },
+          ],
+        },
+      ],
+    }),
+  });
+
+  if (!res.ok) {
+    const message = await res.text();
+    throw new Error(`Speech transcription failed (${res.status}): ${message.slice(0, 300)}`);
+  }
+
+  const json = (await res.json()) as {
+    choices?: { message?: { content?: string | { text?: string }[] } }[];
+  };
+  const content = json.choices?.[0]?.message?.content;
+  const transcript =
+    typeof content === "string"
+      ? content.trim()
+      : content?.map((part) => part.text ?? "").join("").trim() ?? "";
+  if (!transcript) throw new Error("The speech transcript was empty.");
+  return transcript;
+}
+
 const deviceSchema = z.object({ deviceId: z.string().min(8).max(64) });
 
 function today(): string {
@@ -285,24 +334,16 @@ export const analyzeSpeech = createServerFn({ method: "POST" })
     if (!apiKey) throw new Error("AI is not configured yet.");
 
     const format = data.mimeType.includes("mp4") ? "m4a" : "webm";
+    const transcript = await transcribeSpeech(apiKey, data.audioBase64, format);
     const text = await callLovableResponses(apiKey, [
       {
         role: "developer",
         content:
-          "You are a kind but rigorous extempore speaking coach. Listen to the complete audio and evaluate relevance, depth of ideas, structure, clarity, fluency, pacing, and confidence. Be specific to what was actually said and heard. Prioritize the single change that would most improve the next attempt. Return only valid JSON with exactly these keys: score (0-10), summary (2 concise sentences), categoryScores (object with ideas, structure, clarity, delivery; each 0-10), strongestMoment (one specific observed moment), priorityFocus (one short phrase), strengths (exactly 2 concise evidence-based strings), improvements (exactly 2 prioritized actionable strings), deliveryTip (one practical sentence), nextAttemptDrill (one concrete 2-minute drill). Never invent quotes, timing, word counts, filler-word counts, or details not audible.",
+          "You are a kind but rigorous extempore speaking coach. Evaluate the supplied transcript for relevance, depth of ideas, structure, clarity, and fluency. Be specific to what was actually said. Since you have a transcript rather than acoustic evidence, do not claim to assess vocal confidence, volume, pace, pauses, pronunciation, or tone; score delivery only from verbal fluency and phrasing, and state that limitation where relevant. Prioritize the single change that would most improve the next attempt. Return only valid JSON with exactly these keys: score (0-10), summary (2 concise sentences), categoryScores (object with ideas, structure, clarity, delivery; each 0-10), strongestMoment (one specific observed moment), priorityFocus (one short phrase), strengths (exactly 2 concise evidence-based strings), improvements (exactly 2 prioritized actionable strings), deliveryTip (one practical sentence), nextAttemptDrill (one concrete 2-minute drill). Never invent quotes, timing, word counts, filler-word counts, or details absent from the transcript.",
       },
       {
         role: "user",
-        content: [
-          {
-            type: "input_text",
-            text: `Topic: ${data.topic}\nPrompt: ${data.question}\nReview this extempore speech against the prompt.`,
-          },
-          {
-            type: "input_audio",
-            input_audio: { data: data.audioBase64, format },
-          },
-        ],
+        content: `Topic: ${data.topic}\nPrompt: ${data.question}\nSpeech transcript:\n${transcript}\n\nReview this extempore speech against the prompt.`,
       },
     ]);
 
