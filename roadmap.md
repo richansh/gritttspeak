@@ -2,3 +2,5 @@
 - [x] Enrich the ambient landscape background motifs
 - [x] Redesign the home experience as a warm editorial coaching dashboard
 - [x] Expand AI feedback with category scores, evidence, priorities, and a next-attempt drill
+- [x] Add expandable coaching detail for ideas, structure, clarity, and delivery
+- [x] Ground delivery feedback in verbal fluency, phrasing, and measured audio signals

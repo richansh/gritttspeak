@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUpRight, CheckCircle2, Lightbulb, Loader2, Mic, Sparkles, Square, Target, X } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, ChevronDown, Lightbulb, Loader2, Mic, Sparkles, Square, Target, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { RingTimer } from "@/components/RingTimer";
@@ -44,6 +44,7 @@ export function SessionFlow({
   const [explaining, setExplaining] = useState(false);
   const [feedback, setFeedback] = useState<SpeechFeedback | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
+  const [expandedCategory, setExpandedCategory] = useState<keyof SpeechFeedback["categoryDetails"] | null>(null);
 
 
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -150,12 +151,14 @@ export function SessionFlow({
       const bytes = new Uint8Array(await audioBlob.arrayBuffer());
       let binary = "";
       for (const byte of bytes) binary += String.fromCharCode(byte);
+      const audioSignals = await inspectAudioSignals(audioBlob);
       const result = await analyze({
         data: {
           audioBase64: btoa(binary),
           mimeType: audioBlob.type || "audio/webm",
           topic: topic.title,
           question: topic.question,
+          audioSignals,
         },
       });
       setFeedback(result);
@@ -175,6 +178,15 @@ export function SessionFlow({
         ["Delivery", feedback.categoryScores.delivery],
       ] as const
     : [];
+
+  const categoryDetails = feedback
+    ? {
+        Ideas: feedback.categoryDetails.ideas,
+        Structure: feedback.categoryDetails.structure,
+        Clarity: feedback.categoryDetails.clarity,
+        Delivery: feedback.categoryDetails.delivery,
+      }
+    : {};
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-stage/95 backdrop-blur-sm">
@@ -362,18 +374,42 @@ export function SessionFlow({
                     <span className="text-xs text-muted-foreground">0–10</span>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    {categoryScores.map(([label, score]) => (
-                      <div key={label}>
-                        <div className="mb-2 flex justify-between text-xs">
-                          <span className="font-medium text-card-foreground">{label}</span>
-                          <span className="timer-numerals font-semibold text-primary">{score.toFixed(1)}</span>
+                    {categoryScores.map(([label, score]) => {
+                      const detailKey = label.toLowerCase() as keyof SpeechFeedback["categoryDetails"];
+                      const detail = feedback.categoryDetails[detailKey];
+                      const isExpanded = expandedCategory === detailKey;
+                      return (
+                        <div key={label} className="rounded-xl border border-border/70 bg-card/35 p-3">
+                          <div className="flex items-start gap-2">
+                            <button
+                              type="button"
+                              className="flex min-w-0 flex-1 flex-col text-left"
+                              onClick={() => setExpandedCategory(isExpanded ? null : detailKey)}
+                              aria-expanded={isExpanded}
+                              aria-controls={`detail-${detailKey}`}
+                            >
+                              <span className="flex items-center gap-2 text-xs font-medium text-card-foreground">
+                                <span>{label}</span>
+                                <ChevronDown className={`size-3.5 text-muted-foreground transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                              </span>
+                              <span className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+                                <span className="score-bar block h-full rounded-full transition-all duration-700" style={{ width: `${score * 10}%` }} />
+                              </span>
+                            </button>
+                            <span className="timer-numerals pt-0.5 text-sm font-semibold text-primary">{score.toFixed(1)}</span>
+                          </div>
+                          {isExpanded && (
+                            <div id={`detail-${detailKey}`} className="mt-3 border-t border-border/70 pt-3 text-xs leading-relaxed text-muted-foreground">
+                              <p><span className="font-semibold text-card-foreground">Read: </span>{detail.observation}</p>
+                              <p className="mt-2"><span className="font-semibold text-card-foreground">Next move: </span>{detail.improve}</p>
+                              <p className="mt-2"><span className="font-semibold text-card-foreground">Evidence: </span>{detail.evidence}</p>
+                            </div>
+                          )}
                         </div>
-                        <div className="h-2 overflow-hidden rounded-full bg-muted">
-                          <div className="score-bar h-full rounded-full transition-all duration-700" style={{ width: `${score * 10}%` }} />
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
+                  <p className="mt-4 text-xs text-muted-foreground">Tap any category to open its focused coaching review.</p>
                 </div>
 
                 <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
