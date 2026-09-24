@@ -243,7 +243,21 @@ const speechFeedbackSchema = z.object({
   mimeType: z.string().max(80),
   topic: z.string().max(200),
   question: z.string().max(500),
+  audioSignals: z
+    .object({
+      durationSeconds: z.number().min(0).max(3600),
+      silenceRatio: z.number().min(0).max(1),
+      averageLevel: z.number().min(0).max(1),
+      volumeVariation: z.number().min(0).max(1),
+    })
+    .nullable(),
 });
+
+export type CategoryDetail = {
+  observation: string;
+  improve: string;
+  evidence: string;
+};
 
 export type SpeechFeedback = {
   score: number;
@@ -253,6 +267,12 @@ export type SpeechFeedback = {
     structure: number;
     clarity: number;
     delivery: number;
+  };
+  categoryDetails: {
+    ideas: CategoryDetail;
+    structure: CategoryDetail;
+    clarity: CategoryDetail;
+    delivery: CategoryDetail;
   };
   strongestMoment: string;
   priorityFocus: string;
@@ -268,6 +288,20 @@ function parseFeedback(raw: string): SpeechFeedback {
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/, "");
   const parsed = JSON.parse(cleaned) as Partial<SpeechFeedback>;
+  const categoryKeys = ["ideas", "structure", "clarity", "delivery"] as const;
+  const hasCategoryDetails =
+    typeof parsed.categoryDetails === "object" &&
+    parsed.categoryDetails !== null &&
+    categoryKeys.every((key) => {
+      const detail = parsed.categoryDetails?.[key];
+      return (
+        typeof detail === "object" &&
+        detail !== null &&
+        typeof detail.observation === "string" &&
+        typeof detail.improve === "string" &&
+        typeof detail.evidence === "string"
+      );
+    });
 
   if (
     typeof parsed.score !== "number" ||
@@ -278,6 +312,7 @@ function parseFeedback(raw: string): SpeechFeedback {
     typeof parsed.categoryScores.structure !== "number" ||
     typeof parsed.categoryScores.clarity !== "number" ||
     typeof parsed.categoryScores.delivery !== "number" ||
+    !hasCategoryDetails ||
     typeof parsed.strongestMoment !== "string" ||
     typeof parsed.priorityFocus !== "string" ||
     !Array.isArray(parsed.strengths) ||
@@ -297,6 +332,12 @@ function parseFeedback(raw: string): SpeechFeedback {
       structure: clamp(parsed.categoryScores.structure),
       clarity: clamp(parsed.categoryScores.clarity),
       delivery: clamp(parsed.categoryScores.delivery),
+    },
+    categoryDetails: {
+      ideas: parsed.categoryDetails.ideas,
+      structure: parsed.categoryDetails.structure,
+      clarity: parsed.categoryDetails.clarity,
+      delivery: parsed.categoryDetails.delivery,
     },
     strongestMoment: parsed.strongestMoment,
     priorityFocus: parsed.priorityFocus,
@@ -321,11 +362,11 @@ export const analyzeSpeech = createServerFn({ method: "POST" })
       {
         role: "developer",
         content:
-          "You are a kind but rigorous extempore speaking coach. Evaluate the supplied transcript for relevance, depth of ideas, structure, clarity, and fluency. Be specific to what was actually said. Since you have a transcript rather than acoustic evidence, do not claim to assess vocal confidence, volume, pace, pauses, pronunciation, or tone; score delivery only from verbal fluency and phrasing, and state that limitation where relevant. Prioritize the single change that would most improve the next attempt. Return only valid JSON with exactly these keys: score (0-10), summary (2 concise sentences), categoryScores (object with ideas, structure, clarity, delivery; each 0-10), strongestMoment (one specific observed moment), priorityFocus (one short phrase), strengths (exactly 2 concise evidence-based strings), improvements (exactly 2 prioritized actionable strings), deliveryTip (one practical sentence), nextAttemptDrill (one concrete 2-minute drill). Never invent quotes, timing, word counts, filler-word counts, or details absent from the transcript.",
+          "You are a kind but rigorous extempore speaking coach. Evaluate the supplied transcript for relevance, depth of ideas, structure, clarity, and delivery. Be specific to what was actually said. Score delivery across verbal fluency and phrasing, then use the measured audio signals when present to discuss vocal performance only in terms supported by them: audible level, steadiness, and silence patterns. Do not claim to assess pitch, tone, pronunciation, confidence, or exact pace unless the evidence supports it. For each category, write a short observation, one actionable improvement, and one evidence note. Prioritize the single change that would most improve the next attempt. Return only valid JSON with exactly these keys: score (0-10), summary (2 concise sentences), categoryScores (object with ideas, structure, clarity, delivery; each 0-10), categoryDetails (object with ideas, structure, clarity, delivery; each has observation, improve, evidence), strongestMoment (one specific observed moment), priorityFocus (one short phrase), strengths (exactly 2 concise evidence-based strings), improvements (exactly 2 prioritized actionable strings), deliveryTip (one practical sentence), nextAttemptDrill (one concrete 2-minute drill). Never invent quotes, timing, word counts, filler-word counts, or details absent from the transcript or audio signals. If audio signals are null, say vocal performance could not be reliably assessed instead of guessing.",
       },
       {
         role: "user",
-        content: `Topic: ${data.topic}\nPrompt: ${data.question}\nSpeech transcript:\n${transcript}\n\nReview this extempore speech against the prompt.`,
+        content: `Topic: ${data.topic}\nPrompt: ${data.question}\nMeasured audio signals (may be null): ${JSON.stringify(data.audioSignals)}\nSpeech transcript:\n${transcript}\n\nReview this extempore speech against the prompt.`,
       },
     ]);
 
